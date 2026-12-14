@@ -112,17 +112,6 @@ export async function computeStats(weeklyGoal: number): Promise<Stats> {
   }
 }
 
-export function xpFrom(s: Stats): number {
-  return s.sessions * 50 + Math.round(s.cardioMin) + s.prs * 25 + s.bodyEntries * 10 + s.habitDays * 5 + s.consistentWeeks * 40
-}
-
-export function levelFrom(xp: number): { level: number; progress: number; next: number } {
-  const level = Math.floor(Math.sqrt(xp / 120)) + 1
-  const cur = (level - 1) ** 2 * 120
-  const next = level ** 2 * 120
-  return { level, progress: (xp - cur) / (next - cur), next }
-}
-
 /** Verifica e registra conquistas novas. Retorna as desbloqueadas agora. */
 export async function checkAchievements(weeklyGoal: number, demo = false): Promise<AchievementDef[]> {
   const stats = await computeStats(weeklyGoal)

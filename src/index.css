@@ -26,6 +26,8 @@
   --em-info: #4ea1ff;
   --em-muscle-idle: #2b2b30;
   --em-muscle-stroke: #3a3a40;
+  --em-xp: #3ec8ff;
+  --em-xp-soft: rgb(62 200 255 / 0.12);
   color-scheme: dark;
 }
 
@@ -48,6 +50,8 @@
   --em-info: #2563eb;
   --em-muscle-idle: #dcdce1;
   --em-muscle-stroke: #c4c4cb;
+  --em-xp: #0284c7;
+  --em-xp-soft: rgb(2 132 199 / 0.1);
   color-scheme: light;
 }
 
@@ -68,6 +72,8 @@
   --color-warning: var(--em-warning);
   --color-danger: var(--em-danger);
   --color-info: var(--em-info);
+  --color-xp: var(--em-xp);
+  --color-xp-soft: var(--em-xp-soft);
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Barlow Condensed', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --radius-card: 1.125rem;
@@ -78,6 +84,13 @@
   body,
   #root {
     height: 100%;
+  }
+  html,
+  body {
+    /* Nada pode ficar mais largo que a tela: evita que o celular reduza a página e obrigue o zoom. */
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
   body {
     background: var(--em-bg);
@@ -104,6 +117,18 @@
   select,
   textarea {
     font: inherit;
+  }
+  /* iOS dá zoom automático em campos com fonte < 16px: mantemos 16px no celular. */
+  @media (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='range']),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+  /* Itens de grid encolhem em vez de esticar a página (textos longos com truncate). */
+  :where(.grid) > * {
+    min-width: 0;
   }
   input[type='number']::-webkit-inner-spin-button,
   input[type='number']::-webkit-outer-spin-button {
@@ -191,6 +216,33 @@
 }
 @utility animate-pop {
   animation: em-pop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes em-levelup {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+    filter: blur(6px);
+  }
+  60% {
+    transform: scale(1.06);
+    opacity: 1;
+    filter: none;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@utility animate-levelup {
+  animation: em-levelup 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@utility glow-xp {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--em-xp) 40%, transparent),
+    0 0 28px -6px color-mix(in srgb, var(--em-xp) 45%, transparent);
+}
+@utility text-glow-xp {
+  text-shadow: 0 0 18px color-mix(in srgb, var(--em-xp) 60%, transparent);
 }
 @utility animate-crossfade {
   animation: em-crossfade 3.2s ease-in-out infinite;

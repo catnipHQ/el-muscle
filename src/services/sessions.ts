@@ -84,6 +84,38 @@ export async function startEmptySession(title = 'Treino livre'): Promise<Session
   return session
 }
 
+/** Marca um dia como treinado pelo calendário, sem registrar séries. */
+export async function markDayTrained(date: string, title: string, weekday?: Weekday, planId?: string): Promise<Session> {
+  const t = new Date(`${date}T12:00:00`).getTime()
+  const session: Session = {
+    id: uid('ses'),
+    date,
+    startedAt: t,
+    endedAt: t,
+    status: 'completed',
+    paused: false,
+    pausedMs: 0,
+    planId,
+    weekday,
+    title,
+    exercises: [],
+    plannedCardio: [],
+    currentIndex: 0,
+    notes: '',
+    quick: true,
+  }
+  await db.sessions.put(session)
+  const settings = await getSettings()
+  await checkAchievements(settings.weeklyGoalSessions ?? 3)
+  return session
+}
+
+/** Desfaz uma marcação rápida do calendário (treinos registrados com séries não são apagados aqui). */
+export async function unmarkDay(date: string): Promise<void> {
+  const quick = await db.sessions.where('date').equals(date).filter((s) => !!s.quick).primaryKeys()
+  await db.sessions.bulkDelete(quick)
+}
+
 export async function saveSession(s: Session): Promise<void> {
   await db.sessions.put(s)
 }

@@ -4,8 +4,10 @@ import { Award, Calendar, Camera, Dumbbell, Flame, HeartPulse, Lock, Moon, Mount
 import { db } from '../../db/db'
 import { useActivePlan, useSettings } from '../../app/hooks'
 import { ActivityHeatmap, BarChart } from '../../components/Charts'
-import { Card, ProgressBar, SectionTitle, Stat, cx } from '../../components/ui'
-import { ACHIEVEMENTS, computeStats, levelFrom, weeklyConsistency, xpFrom, type AchievementDef } from '../../services/gamification'
+import { Card, SectionTitle, Stat, cx } from '../../components/ui'
+import { ACHIEVEMENTS, computeStats, weeklyConsistency, type AchievementDef } from '../../services/gamification'
+import { levelInfo, loadLedger, rankOf, titleOf } from '../../services/xp'
+import { RankBadge, XpBar } from '../../components/Level'
 import { addDays, formatDateBR, isoDate, startOfWeek } from '../../lib/dates'
 import { fmtNumber } from '../../lib/format'
 
@@ -27,13 +29,14 @@ export function ConsistencyTab() {
   const plan = useActivePlan()
   const goal = settings.weeklyGoalSessions ?? plan?.days.filter((d) => d.kind === 'strength').length ?? 3
   const data = useLiveQuery(async () => {
-    const [sessions, cardio, unlocked, stats] = await Promise.all([
+    const [sessions, cardio, unlocked, stats, ledger] = await Promise.all([
       db.sessions.where('status').equals('completed').toArray(),
       db.cardio.toArray(),
       db.achievements.toArray(),
       computeStats(goal),
+      loadLedger(),
     ])
-    return { sessions, cardio, unlocked, stats }
+    return { sessions, cardio, unlocked, stats, ledger }
   }, [goal])
 
   const derived = useMemo(() => {
@@ -54,8 +57,7 @@ export function ConsistencyTab() {
   }, [data, goal])
 
   if (!data || !derived) return null
-  const xp = xpFrom(data.stats)
-  const lvl = levelFrom(xp)
+  const lvl = levelInfo(data.ledger.total)
   const unlocked = new Map(data.unlocked.map((u) => [u.id, u]))
 
   return (
@@ -94,12 +96,15 @@ export function ConsistencyTab() {
             <SectionTitle>Nível</SectionTitle>
             <Card className="p-4">
               <div className="flex items-center gap-4">
-                <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-accent-soft font-display text-2xl font-bold text-accent">{lvl.level}</div>
+                <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-xp/50 bg-xp-soft font-display text-3xl font-bold text-xp">{lvl.level}</div>
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold">Nível {lvl.level}</p>
-                  <ProgressBar value={lvl.progress} className="mt-2" />
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate font-semibold">{titleOf(lvl.level)}</p>
+                    <RankBadge rank={rankOf(lvl.level)} />
+                  </div>
+                  <XpBar value={lvl.progress} className="mt-2" />
                   <p className="tabular mt-1 text-xs text-subtle">
-                    {fmtNumber(xp, 0)} / {fmtNumber(lvl.next, 0)} XP · treinos, cardio, recordes, registros e semanas consistentes somam pontos
+                    {fmtNumber(lvl.into, 0)} / {fmtNumber(lvl.need, 0)} XP · {fmtNumber(lvl.total, 0)} XP no total
                   </p>
                 </div>
               </div>

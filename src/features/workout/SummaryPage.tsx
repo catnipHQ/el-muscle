@@ -6,12 +6,14 @@ import { db } from '../../db/db'
 import type { MuscleId } from '../../data/types'
 import { getExercise } from '../../data/exercises'
 import { MUSCLES } from '../../data/muscles'
-import { Button, Card, Spinner, Stat } from '../../components/ui'
+import { Button, Card, Spinner, Stat, cx } from '../../components/ui'
 import { MuscleMap } from '../../components/MuscleMap'
 import { activeMs, type NewRecord } from '../../services/sessions'
 import { fmtDuration, fmtNumber } from '../../lib/format'
 import { formatDateBR } from '../../lib/dates'
 import { useSettings } from '../../app/hooks'
+import { XpBar, RankBadge } from '../../components/Level'
+import { levelInfo, loadLedger, rankOf, titleOf } from '../../services/xp'
 
 export default function SummaryPage() {
   const { id } = useParams()
@@ -21,6 +23,11 @@ export default function SummaryPage() {
   const state = (loc.state ?? {}) as { records?: NewRecord[]; achievements?: string[] }
   const s = useLiveQuery(() => (id ? db.sessions.get(id) : undefined), [id])
   const cardio = useLiveQuery(() => (id ? db.cardio.where('sessionId').equals(id).toArray() : []), [id])
+  const xp = useLiveQuery(async () => {
+    if (!id) return null
+    const [after, before] = await Promise.all([loadLedger(), loadLedger(id)])
+    return { before: levelInfo(before.total), after: levelInfo(after.total), gained: after.total - before.total }
+  }, [id])
 
   const data = useMemo(() => {
     if (!s) return null
@@ -69,6 +76,8 @@ export default function SummaryPage() {
   const records = state.records ?? []
   const cardioKcal = (cardio ?? []).reduce((a, c) => a + c.kcalEstimate, 0)
   const cardioMin = (cardio ?? []).reduce((a, c) => a + c.minutes, 0)
+  const leveledUp = !!xp && xp.after.level > xp.before.level
+  const newTitle = leveledUp && titleOf(xp!.after.level) !== titleOf(xp!.before.level) ? titleOf(xp!.after.level) : null
 
   return (
     <div className="pt-safe pb-safe mx-auto min-h-dvh max-w-2xl px-4 pb-10">
@@ -80,6 +89,29 @@ export default function SummaryPage() {
         <h1 className="font-display text-4xl font-bold uppercase tracking-wide">Treino concluído</h1>
         <p className="mt-1 text-muted">{s.title}</p>
       </div>
+
+      {settings.gamification && xp && xp.gained > 0 && (
+        <div className={cx('animate-levelup mt-6 rounded-[var(--radius-card)] bg-surface p-5 text-center', 'glow-xp')}>
+          {leveledUp ? (
+            <>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-xp">Subiu de nível!</p>
+              <p className="text-glow-xp mt-1 font-display text-6xl font-bold leading-none text-xp">NÍVEL {xp.after.level}</p>
+              {newTitle && <p className="mt-2 text-sm text-muted">Novo título: <b className="text-fg">{newTitle}</b></p>}
+              {rankOf(xp.after.level) !== rankOf(xp.before.level) && <RankBadge rank={rankOf(xp.after.level)} className="mt-2" />}
+            </>
+          ) : (
+            <p className="text-glow-xp font-display text-5xl font-bold leading-none text-xp">+{xp.gained} XP</p>
+          )}
+          <div className="mt-4 flex items-center gap-2.5">
+            <span className="tabular text-xs font-semibold text-xp">Nv {xp.after.level}</span>
+            <XpBar value={xp.after.progress} className="flex-1" />
+            <span className="tabular text-xs text-subtle">
+              {xp.after.into}/{xp.after.need}
+            </span>
+          </div>
+          {leveledUp && <p className="mt-2 text-xs text-subtle">+{xp.gained} XP neste treino</p>}
+        </div>
+      )}
 
       <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <Card className="p-3.5">

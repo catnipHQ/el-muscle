@@ -217,6 +217,8 @@ export interface Session {
   restTotalSec?: number
   notes: string
   kcalEstimate?: number
+  /** Marcado no calendário sem registrar séries ("treinei hoje") */
+  quick?: boolean
   demo?: boolean
 }
 
