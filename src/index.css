@@ -1,0 +1,207 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Design tokens El Muscle ---------- */
+:root,
+.dark {
+  --em-bg: #0a0a0b;
+  --em-surface: #141416;
+  --em-surface-2: #1c1c1f;
+  --em-surface-3: #26262a;
+  --em-border: #2a2a2f;
+  --em-text: #f4f4f5;
+  --em-muted: #a1a1aa;
+  --em-subtle: #71717a;
+  --em-accent: #ff5a1f;
+  --em-accent-strong: #ff7a3d;
+  --em-accent-soft: rgb(255 90 31 / 0.14);
+  --em-on-accent: #0a0a0b;
+  --em-success: #22c55e;
+  --em-warning: #f5a524;
+  --em-danger: #f04438;
+  --em-info: #4ea1ff;
+  --em-muscle-idle: #2b2b30;
+  --em-muscle-stroke: #3a3a40;
+  color-scheme: dark;
+}
+
+.light {
+  --em-bg: #f5f5f6;
+  --em-surface: #ffffff;
+  --em-surface-2: #f0f0f2;
+  --em-surface-3: #e6e6ea;
+  --em-border: #e2e2e6;
+  --em-text: #111113;
+  --em-muted: #55555e;
+  --em-subtle: #8a8a94;
+  --em-accent: #e8480f;
+  --em-accent-strong: #ff5a1f;
+  --em-accent-soft: rgb(232 72 15 / 0.1);
+  --em-on-accent: #ffffff;
+  --em-success: #16a34a;
+  --em-warning: #d97706;
+  --em-danger: #dc2626;
+  --em-info: #2563eb;
+  --em-muscle-idle: #dcdce1;
+  --em-muscle-stroke: #c4c4cb;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--em-bg);
+  --color-surface: var(--em-surface);
+  --color-surface-2: var(--em-surface-2);
+  --color-surface-3: var(--em-surface-3);
+  --color-line: var(--em-border);
+  --color-fg: var(--em-text);
+  --color-muted: var(--em-muted);
+  --color-subtle: var(--em-subtle);
+  --color-accent: var(--em-accent);
+  --color-accent-strong: var(--em-accent-strong);
+  --color-accent-soft: var(--em-accent-soft);
+  --color-on-accent: var(--em-on-accent);
+  --color-success: var(--em-success);
+  --color-warning: var(--em-warning);
+  --color-danger: var(--em-danger);
+  --color-info: var(--em-info);
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Barlow Condensed', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 1.125rem;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--em-bg);
+    color: var(--em-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  button,
+  [role='button'] {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--em-accent);
+    outline-offset: 2px;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes em-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes em-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes em-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes em-pop {
+  0% {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes em-crossfade {
+  0%,
+  42% {
+    opacity: 1;
+  }
+  50%,
+  92% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@utility animate-fade-up {
+  animation: em-fade-up 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@utility animate-sheet-in {
+  animation: em-sheet-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@utility animate-fade {
+  animation: em-fade 0.2s ease both;
+}
+@utility animate-pop {
+  animation: em-pop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@utility animate-crossfade {
+  animation: em-crossfade 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
