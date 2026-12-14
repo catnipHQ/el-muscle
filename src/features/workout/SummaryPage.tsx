@@ -6,7 +6,7 @@ import { db } from '../../db/db'
 import type { MuscleId } from '../../data/types'
 import { getExercise } from '../../data/exercises'
 import { MUSCLES } from '../../data/muscles'
-import { Button, Card, Spinner, Stat, cx } from '../../components/ui'
+import { Button, Card, Spinner, Stat } from '../../components/ui'
 import { MuscleMap } from '../../components/MuscleMap'
 import { activeMs, type NewRecord } from '../../services/sessions'
 import { fmtDuration, fmtNumber } from '../../lib/format'
@@ -91,10 +91,11 @@ export default function SummaryPage() {
       </div>
 
       {settings.gamification && xp && xp.gained > 0 && (
-        <div className={cx('animate-levelup mt-6 rounded-[var(--radius-card)] bg-surface p-5 text-center', 'glow-xp')}>
+        <div className="sys-window animate-levelup relative mt-6 overflow-hidden rounded-[var(--radius-card)] p-5 text-center">
+          <div aria-hidden className="animate-scan pointer-events-none absolute inset-x-0 top-0 h-full bg-gradient-to-b from-transparent via-xp/10 to-transparent" />
           {leveledUp ? (
             <>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-xp">Subiu de nível!</p>
+              <p className="sys-label text-sm">[ Sistema ] Subiu de nível!</p>
               <p className="text-glow-xp mt-1 font-display text-6xl font-bold leading-none text-xp">NÍVEL {xp.after.level}</p>
               {newTitle && <p className="mt-2 text-sm text-muted">Novo título: <b className="text-fg">{newTitle}</b></p>}
               {rankOf(xp.after.level) !== rankOf(xp.before.level) && <RankBadge rank={rankOf(xp.after.level)} className="mt-2" />}

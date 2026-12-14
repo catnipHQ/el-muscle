@@ -163,7 +163,7 @@ export function HeatLegend({ low = 'Pouco', high = 'Muito' }: { low?: string; hi
   return (
     <div className="flex items-center gap-2 text-[11px] text-subtle">
       <span>{low}</span>
-      <div className="h-1.5 w-24 rounded-full" style={{ background: 'linear-gradient(90deg, rgb(255 90 31 / .18), var(--em-accent))' }} />
+      <div className="h-1.5 w-24 rounded-full" style={{ background: 'linear-gradient(90deg, color-mix(in srgb, var(--em-accent) 18%, transparent), var(--em-accent))' }} />
       <span>{high}</span>
     </div>
   )

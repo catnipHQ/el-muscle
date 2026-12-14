@@ -27,7 +27,7 @@ function ActiveBanner() {
     <button
       type="button"
       onClick={() => nav('/treino-ativo')}
-      className="animate-fade-up flex w-full items-center gap-3 rounded-2xl bg-accent px-4 py-3 text-left text-on-accent shadow-lg shadow-accent/20"
+      className="glow-accent animate-fade-up flex w-full items-center gap-3 rounded-xl bg-accent bg-gradient-to-b from-white/14 to-transparent px-4 py-3 text-left text-on-accent"
     >
       <Play className="size-5 shrink-0 fill-current" />
       <div className="min-w-0 flex-1">
@@ -55,7 +55,7 @@ export function AppShell() {
           </button>
         </div>
         <p className="max-w-md text-center text-xs text-subtle">Prévia de celular (390 × 844). Os dados são os mesmos da versão desktop — tudo é salvo localmente.</p>
-        <div className="rounded-[3rem] border-[10px] border-[#1c1c1f] bg-black p-1 shadow-2xl ring-1 ring-line">
+        <div className="rounded-[3rem] border-[10px] border-[#0c1528] bg-black p-1 shadow-2xl ring-1 ring-line">
           <iframe title="Prévia de celular do El Muscle" src={src} className="rounded-[2.3rem] bg-bg" style={{ width: 390, height: 844 }} />
         </div>
       </div>
@@ -65,7 +65,7 @@ export function AppShell() {
   return (
     <div className="flex min-h-full">
       {/* Barra lateral (desktop) */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line bg-surface px-4 py-6 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-xp/15 bg-surface/70 px-4 py-6 backdrop-blur-xl lg:flex">
         <Logo className="px-2" />
         <nav className="mt-8 flex flex-col gap-1" aria-label="Navegação principal">
           {NAV.map(({ to, label, icon: Icon, end }) => (
@@ -74,7 +74,7 @@ export function AppShell() {
               to={to}
               end={end}
               className={({ isActive }) =>
-                cx('flex h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition', isActive ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-surface-2 hover:text-fg')
+                cx('relative flex h-11 items-center gap-3 rounded-lg px-3 font-display text-[1.05rem] font-semibold uppercase tracking-[0.1em] transition', isActive ? 'bg-accent-soft text-fg shadow-[inset_3px_0_0_var(--em-accent)] [&_svg]:text-accent [&_svg]:drop-shadow-[0_0_6px_var(--em-accent)]' : 'text-muted hover:bg-surface-2 hover:text-fg')
               }
             >
               <Icon className="size-5" />
@@ -113,18 +113,19 @@ export function AppShell() {
       </div>
 
       {/* Navegação inferior (celular) */}
-      <nav aria-label="Navegação principal" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/92 backdrop-blur-xl lg:hidden">
+      <nav aria-label="Navegação principal" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-xp/20 bg-bg/88 shadow-[0_-12px_30px_-18px_var(--em-xp)] backdrop-blur-xl lg:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-5">
           {NAV.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
-              className={({ isActive }) => cx('flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition', isActive ? 'text-accent' : 'text-subtle')}
+              className={({ isActive }) => cx('relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition', isActive ? 'text-accent [text-shadow:0_0_10px_var(--em-accent)]' : 'text-subtle')}
             >
               {({ isActive }) => (
                 <>
-                  <Icon className={cx('size-[22px] transition', isActive && 'scale-110')} strokeWidth={isActive ? 2.4 : 2} />
+                  {isActive && <span aria-hidden className="absolute inset-x-5 top-0 h-[2px] rounded-full bg-accent shadow-[0_0_10px_var(--em-accent)]" />}
+                  <Icon className={cx('size-[22px] transition', isActive && 'scale-110 drop-shadow-[0_0_6px_var(--em-accent)]')} strokeWidth={isActive ? 2.4 : 2} />
                   {label}
                 </>
               )}

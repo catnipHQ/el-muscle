@@ -11,62 +11,80 @@ export function useLedger() {
 
 export function XpBar({ value, className }: { value: number; className?: string }) {
   return (
-    <div className={cx('h-2 overflow-hidden rounded-full bg-surface-3', className)} role="progressbar" aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}>
+    <div
+      className={cx('relative h-2 overflow-hidden rounded-[2px] border border-xp/25 bg-xp-soft', className)}
+      role="progressbar"
+      aria-valuenow={Math.round(value * 100)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
       <div
-        className="h-full rounded-full bg-xp shadow-[0_0_12px_var(--em-xp)] transition-[width] duration-700 ease-out"
+        className="h-full bg-gradient-to-r from-accent to-xp shadow-[0_0_12px_var(--em-xp)] transition-[width] duration-700 ease-out"
         style={{ width: `${Math.max(0.02, Math.min(1, value)) * 100}%` }}
       />
+      {/* marcas de 10% para o visual de medidor */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(90deg,transparent_0,transparent_calc(10%-1px),var(--em-bg)_calc(10%-1px),var(--em-bg)_10%)] opacity-60" />
     </div>
   )
 }
 
+const HIGH_RANKS: RankId[] = ['A', 'S']
+
 export function RankBadge({ rank, className }: { rank: RankId; className?: string }) {
+  const high = HIGH_RANKS.includes(rank)
   return (
-    <span className={cx('inline-flex items-center rounded-md border border-xp/40 bg-xp-soft px-1.5 font-display text-sm font-bold leading-5 tracking-wider text-xp', className)}>
+    <span
+      className={cx(
+        'inline-flex items-center rounded-[3px] border px-1.5 font-display text-sm font-bold leading-5 tracking-[0.14em]',
+        high ? 'border-arcane/60 bg-arcane/15 text-arcane [text-shadow:0_0_10px_var(--em-arcane)]' : 'border-xp/40 bg-xp-soft text-xp',
+        className,
+      )}
+    >
       RANK {rank}
     </span>
   )
 }
 
-/** Cartão de status do jogador: nível, título, rank, XP e sequência. */
+/** Janela de status do jogador: nível, título, rank, XP e sequência. */
 export function PlayerCard({ name }: { name: string }) {
   const ledger = useLedger()
   const [open, setOpen] = useState(false)
-  if (!ledger) return <div className="h-[104px] rounded-[var(--radius-card)] border border-line bg-surface" />
+  if (!ledger) return <div className="sys-window h-[150px] rounded-[var(--radius-card)]" />
   const lvl = levelInfo(ledger.total)
   const rank = rankOf(lvl.level)
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="glow-xp relative w-full overflow-hidden rounded-[var(--radius-card)] bg-surface p-4 text-left transition active:scale-[0.99]"
-      >
-        <div className="pointer-events-none absolute -right-10 -top-14 size-40 rounded-full bg-xp/10 blur-2xl" />
-        <div className="relative flex items-center gap-3.5">
-          <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-2xl border border-xp/50 bg-xp-soft">
-            <span className="text-[10px] font-semibold uppercase leading-none tracking-widest text-xp/80">Nível</span>
-            <span className="tabular text-glow-xp font-display text-[1.9rem] font-bold leading-none text-xp">{lvl.level}</span>
+      <button type="button" onClick={() => setOpen(true)} className="sys-window relative w-full overflow-hidden rounded-[var(--radius-card)] text-left transition active:scale-[0.99]">
+        <div className="flex items-center justify-between border-b border-xp/20 px-4 py-2">
+          <span className="sys-label text-[13px]">Status</span>
+          <RankBadge rank={rank} />
+        </div>
+        <div className="flex items-center gap-4 px-4 pb-4 pt-3">
+          <div className="flex w-[4.5rem] shrink-0 flex-col items-center">
+            <span className="tabular text-glow-xp font-display text-[3.4rem] font-bold leading-[0.9] text-xp">{lvl.level}</span>
+            <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.3em] text-xp/80">Nível</span>
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <p className="truncate font-display text-xl font-bold uppercase leading-tight tracking-wide">{name}</p>
+              <p className="truncate font-display text-[1.4rem] font-bold uppercase leading-tight tracking-[0.06em]">{name}</p>
               {ledger.streak > 0 && (
-                <span className="inline-flex shrink-0 items-center gap-0.5 text-sm font-semibold text-accent" aria-label={`${ledger.streak} dias seguidos`}>
+                <span className="inline-flex shrink-0 items-center gap-0.5 text-sm font-semibold text-warning [text-shadow:0_0_10px_var(--em-warning)]" aria-label={`${ledger.streak} dias seguidos`}>
                   <Flame className="size-4 fill-current" />
                   {ledger.streak}
                 </span>
               )}
             </div>
-            <p className="truncate text-sm text-muted">{titleOf(lvl.level)}</p>
+            <p className="truncate text-[13px] text-muted">
+              <span className="text-subtle">Título:</span> {titleOf(lvl.level)}
+            </p>
+            <div className="mt-2.5 flex items-center gap-2">
+              <span className="font-display text-xs font-bold tracking-widest text-xp">XP</span>
+              <XpBar value={lvl.progress} className="flex-1" />
+              <span className="tabular shrink-0 text-[11px] text-subtle">
+                {fmtNumber(lvl.into, 0)}/{fmtNumber(lvl.need, 0)}
+              </span>
+            </div>
           </div>
-        </div>
-        <div className="relative mt-3.5 flex items-center gap-2.5">
-          <RankBadge rank={rank} />
-          <XpBar value={lvl.progress} className="flex-1" />
-          <span className="tabular shrink-0 text-xs text-subtle">
-            {fmtNumber(lvl.into, 0)}/{fmtNumber(lvl.need, 0)} XP
-          </span>
         </div>
       </button>
       <StatusSheet open={open} onClose={() => setOpen(false)} total={ledger.total} streak={ledger.streak} />
@@ -90,8 +108,8 @@ function StatusSheet({ open, onClose, total, streak }: { open: boolean; onClose:
         {fmtNumber(total, 0)} XP no total · faltam <b className="text-fg">{fmtNumber(lvl.need - lvl.into, 0)} XP</b> para o nível {lvl.level + 1}
       </p>
 
-      <h4 className="mb-2 mt-6 text-xs font-semibold uppercase tracking-wider text-subtle">Como ganhar XP</h4>
-      <ul className="divide-y divide-line rounded-2xl border border-line text-sm">
+      <h4 className="sys-label mb-2 mt-6 text-xs">Como ganhar XP</h4>
+      <ul className="sys-panel divide-y divide-line rounded-lg text-sm">
         <Row label="Concluir um treino" xp={`+${XP_RULES.workout}`} />
         <Row label="Cada série concluída" xp={`+${XP_RULES.perSet}`} />
         <Row label="Recorde pessoal" xp={`+${XP_RULES.pr}`} />
@@ -99,7 +117,7 @@ function StatusSheet({ open, onClose, total, streak }: { open: boolean; onClose:
         <Row label="Missão diária cumprida" xp={`+${XP_RULES.questBonus}`} />
       </ul>
 
-      <h4 className="mb-2 mt-6 text-xs font-semibold uppercase tracking-wider text-subtle">Próximas recompensas</h4>
+      <h4 className="sys-label mb-2 mt-6 text-xs">Próximas recompensas</h4>
       <ul className="space-y-2 text-sm">
         {nextTitle && (
           <li className="flex items-center gap-2">
@@ -119,9 +137,9 @@ function StatusSheet({ open, onClose, total, streak }: { open: boolean; onClose:
 
 function Box({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface-2 py-3">
-      <div className="tabular font-display text-3xl font-bold leading-none text-xp">{value}</div>
-      <div className="mt-1 text-xs text-subtle">{label}</div>
+    <div className="sys-panel rounded-lg py-3">
+      <div className="tabular text-glow-xp font-display text-3xl font-bold leading-none text-xp">{value}</div>
+      <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-subtle">{label}</div>
     </div>
   )
 }

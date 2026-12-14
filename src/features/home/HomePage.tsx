@@ -68,22 +68,24 @@ function DailyQuest({ plan, activity, game }: { plan: Plan; activity: DayActivit
   }
 
   return (
-    <section className={cx('relative overflow-hidden rounded-[var(--radius-card)] bg-surface', complete ? 'glow-xp' : 'border border-line')}>
-      <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
-        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-xp">
-          {rest ? <BedDouble className="size-4" /> : <Swords className="size-4" />}
-          {game ? 'Missão diária' : 'Treino de hoje'}
+    <section className="sys-window relative overflow-hidden rounded-[var(--radius-card)]">
+      <div className="flex items-center justify-between gap-2 border-b border-xp/20 px-4 py-2">
+        <p className="flex items-center gap-2.5">
+          <span className="flex size-6 items-center justify-center rounded-[3px] border border-xp/60 bg-xp-soft text-xp shadow-[0_0_10px_-2px_var(--em-xp)]">
+            {rest ? <BedDouble className="size-3.5" /> : game ? <span className="font-display text-base font-bold leading-none">!</span> : <Swords className="size-3.5" />}
+          </span>
+          <span className="sys-label text-[13px]">{game ? 'Missão diária' : 'Treino de hoje'}</span>
         </p>
         {!complete && !rest && (
           <span className="tabular inline-flex items-center gap-1 text-xs text-subtle">
             <Clock className="size-3.5" /> {untilMidnight(now)}
           </span>
         )}
-        {complete && <span className="text-xs font-semibold uppercase tracking-wider text-xp">Cumprida</span>}
+        {complete && <span className="rounded-[3px] border border-success/50 bg-success/10 px-1.5 font-display text-sm font-bold uppercase leading-5 tracking-[0.16em] text-success [text-shadow:0_0_10px_var(--em-success)]">Cumprida</span>}
       </div>
 
       <div className="p-4">
-        <h2 className="font-display text-[1.75rem] font-bold uppercase leading-none tracking-wide">{rest ? 'Dia de descanso' : day.title}</h2>
+        <h2 className="font-display text-[1.75rem] font-bold uppercase leading-none tracking-[0.06em]">{rest ? 'Dia de descanso' : day.title}</h2>
         {rest && <p className="mt-1.5 text-sm text-muted">Recuperar também é treino. Uma caminhada leve conta como bônus.</p>}
 
         <ul className="mt-4 space-y-2.5">
@@ -91,8 +93,8 @@ function DailyQuest({ plan, activity, game }: { plan: Plan; activity: DayActivit
             const ok = g.cur >= g.max
             return (
               <li key={g.label} className="flex items-center gap-3 text-[15px]">
-                <span className={cx('flex size-5 shrink-0 items-center justify-center rounded-md border', ok ? 'border-xp bg-xp text-bg' : 'border-line')}>{ok && <Check className="size-3.5" strokeWidth={3.5} />}</span>
-                <span className={cx('flex-1 uppercase tracking-wide', ok ? 'text-muted line-through decoration-xp/60' : 'text-fg')}>{g.label}</span>
+                <span className={cx('flex size-5 shrink-0 items-center justify-center rounded-[3px] border', ok ? 'border-xp bg-xp text-bg shadow-[0_0_10px_-2px_var(--em-xp)]' : 'border-xp/30')}>{ok && <Check className="size-3.5" strokeWidth={3.5} />}</span>
+                <span className={cx('flex-1 font-display text-[1.05rem] uppercase tracking-[0.08em]', ok ? 'text-muted line-through decoration-xp/60' : 'text-fg')}>{g.label}</span>
                 <span className={cx('tabular font-medium', ok ? 'text-xp' : 'text-muted')}>
                   [{g.cur}/{g.max}]
                 </span>
@@ -103,7 +105,7 @@ function DailyQuest({ plan, activity, game }: { plan: Plan; activity: DayActivit
 
         {game && !complete && (
           <p className="mt-4 text-xs leading-relaxed text-subtle">
-            <span className="font-semibold text-warning">AVISO</span> — Recompensa: <span className="font-semibold text-xp">+{XP_RULES.questBonus} XP</span>. Não cumprir não tem penalidade… só a vergonha.
+            <span className="font-display font-bold tracking-[0.2em] text-danger">AVISO</span> — Recompensa: <span className="font-semibold text-xp">+{XP_RULES.questBonus} XP</span>. Não cumprir não tem penalidade… só a vergonha.
           </p>
         )}
 
@@ -125,7 +127,7 @@ function DailyQuest({ plan, activity, game }: { plan: Plan; activity: DayActivit
             </Button>
           )}
           {!rest && (
-            <Link to={`/treinos/dia/${wd}`} className="inline-flex h-13 items-center rounded-2xl border border-line bg-surface-2 px-4 text-sm font-medium text-fg">
+            <Link to={`/treinos/dia/${wd}`} className="inline-flex h-13 items-center rounded-xl border border-line bg-surface-2/80 px-4 font-display text-[1.05rem] font-semibold uppercase tracking-[0.1em] text-fg transition hover:border-xp/40">
               Detalhes
             </Link>
           )}
@@ -148,7 +150,7 @@ export function HomePage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-4">
-      <p className="text-sm text-muted">
+      <p className="font-display text-[15px] uppercase tracking-[0.14em] text-muted">
         {greeting()}, {firstName} · <span className="capitalize">{WEEKDAYS[wd].long.split('-')[0]}</span>, {formatDateBR(today, { day: '2-digit', month: 'short' })}
       </p>
       {settings.gamification && <PlayerCard name={firstName} />}

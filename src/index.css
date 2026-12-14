@@ -5,53 +5,59 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ---------- Design tokens El Muscle ---------- */
+/* ---------- Design tokens El Muscle · tema "Sistema" ---------- */
 :root,
 .dark {
-  --em-bg: #0a0a0b;
-  --em-surface: #141416;
-  --em-surface-2: #1c1c1f;
-  --em-surface-3: #26262a;
-  --em-border: #2a2a2f;
-  --em-text: #f4f4f5;
-  --em-muted: #a1a1aa;
-  --em-subtle: #71717a;
-  --em-accent: #ff5a1f;
-  --em-accent-strong: #ff7a3d;
-  --em-accent-soft: rgb(255 90 31 / 0.14);
-  --em-on-accent: #0a0a0b;
-  --em-success: #22c55e;
-  --em-warning: #f5a524;
-  --em-danger: #f04438;
-  --em-info: #4ea1ff;
-  --em-muscle-idle: #2b2b30;
-  --em-muscle-stroke: #3a3a40;
-  --em-xp: #3ec8ff;
-  --em-xp-soft: rgb(62 200 255 / 0.12);
+  --em-bg: #03060d;
+  --em-surface: #070e1c;
+  --em-surface-2: #0c172d;
+  --em-surface-3: #13223f;
+  --em-border: #1a2c50;
+  --em-text: #e8f0ff;
+  --em-muted: #93a6c8;
+  --em-subtle: #5f7398;
+  --em-accent: #2f7bff;
+  --em-accent-strong: #5a97ff;
+  --em-accent-soft: rgb(47 123 255 / 0.16);
+  --em-on-accent: #ffffff;
+  --em-success: #2ee6a0;
+  --em-warning: #ffb547;
+  --em-danger: #ff4d6a;
+  --em-info: #42d4ff;
+  --em-muscle-idle: #13213d;
+  --em-muscle-stroke: #22365e;
+  --em-xp: #42d4ff;
+  --em-xp-soft: rgb(66 212 255 / 0.12);
+  --em-arcane: #a774ff;
+  --em-grid: rgb(66 160 255 / 0.045);
+  --em-halo: rgb(47 123 255 / 0.2);
   color-scheme: dark;
 }
 
 .light {
-  --em-bg: #f5f5f6;
+  --em-bg: #eef3fb;
   --em-surface: #ffffff;
-  --em-surface-2: #f0f0f2;
-  --em-surface-3: #e6e6ea;
-  --em-border: #e2e2e6;
-  --em-text: #111113;
-  --em-muted: #55555e;
-  --em-subtle: #8a8a94;
-  --em-accent: #e8480f;
-  --em-accent-strong: #ff5a1f;
-  --em-accent-soft: rgb(232 72 15 / 0.1);
+  --em-surface-2: #e9eff9;
+  --em-surface-3: #dce5f4;
+  --em-border: #cfdaee;
+  --em-text: #0a1428;
+  --em-muted: #48597a;
+  --em-subtle: #7a8aa8;
+  --em-accent: #1f5fe0;
+  --em-accent-strong: #2f7bff;
+  --em-accent-soft: rgb(31 95 224 / 0.1);
   --em-on-accent: #ffffff;
-  --em-success: #16a34a;
-  --em-warning: #d97706;
-  --em-danger: #dc2626;
-  --em-info: #2563eb;
-  --em-muscle-idle: #dcdce1;
-  --em-muscle-stroke: #c4c4cb;
+  --em-success: #0f9f6a;
+  --em-warning: #c97a06;
+  --em-danger: #dc2645;
+  --em-info: #0284c7;
+  --em-muscle-idle: #d6e0f0;
+  --em-muscle-stroke: #bccbe3;
   --em-xp: #0284c7;
   --em-xp-soft: rgb(2 132 199 / 0.1);
+  --em-arcane: #7c3aed;
+  --em-grid: rgb(31 95 224 / 0.05);
+  --em-halo: rgb(47 123 255 / 0.12);
   color-scheme: light;
 }
 
@@ -74,9 +80,15 @@
   --color-info: var(--em-info);
   --color-xp: var(--em-xp);
   --color-xp-soft: var(--em-xp-soft);
+  --color-arcane: var(--em-arcane);
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Barlow Condensed', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --radius-card: 1.125rem;
+  /* Cantos mais secos: visual de painel/HUD. */
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.875rem;
+  --radius-card: 0.625rem;
 }
 
 @layer base {
@@ -93,7 +105,17 @@
     text-size-adjust: 100%;
   }
   body {
-    background: var(--em-bg);
+    background-color: var(--em-bg);
+    /* Halo azul no topo + grade fina, como uma tela de sistema. */
+    background-image:
+      radial-gradient(900px 520px at 50% -180px, var(--em-halo), transparent 70%),
+      linear-gradient(var(--em-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--em-grid) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      32px 32px,
+      32px 32px;
+    background-attachment: fixed;
     color: var(--em-text);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -236,6 +258,47 @@
 @utility animate-levelup {
   animation: em-levelup 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+/* Painel padrão: leve gradiente e borda com um toque de azul. */
+@utility sys-panel {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--em-surface-2) 82%, transparent), color-mix(in srgb, var(--em-surface) 92%, transparent));
+  border: 1px solid color-mix(in srgb, var(--em-xp) 16%, var(--em-border));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--em-xp) 9%, transparent);
+}
+/* Janela do sistema: painel com brilho e cantos marcados. */
+@utility sys-window {
+  --c: color-mix(in srgb, var(--em-xp) 85%, transparent);
+  --l: 14px;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 2px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--l) 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 2px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 2px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 2px var(--l) no-repeat,
+    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--em-xp) 10%, transparent), transparent 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--em-surface-2) 92%, transparent), color-mix(in srgb, var(--em-surface) 96%, transparent));
+  border: 1px solid color-mix(in srgb, var(--em-xp) 32%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--em-bg) 60%, transparent),
+    0 0 32px -10px color-mix(in srgb, var(--em-xp) 55%, transparent),
+    inset 0 0 24px -12px color-mix(in srgb, var(--em-xp) 50%, transparent);
+}
+/* Título no estilo de cabeçalho de janela do sistema. */
+@utility sys-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--em-xp);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--em-xp) 55%, transparent);
+}
+@utility glow-accent {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--em-accent) 55%, transparent),
+    0 0 22px -6px color-mix(in srgb, var(--em-accent) 75%, transparent);
+}
 @utility glow-xp {
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--em-xp) 40%, transparent),
@@ -243,6 +306,17 @@
 }
 @utility text-glow-xp {
   text-shadow: 0 0 18px color-mix(in srgb, var(--em-xp) 60%, transparent);
+}
+@keyframes em-scan {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@utility animate-scan {
+  animation: em-scan 3.6s linear infinite;
 }
 @utility animate-crossfade {
   animation: em-crossfade 3.2s ease-in-out infinite;

@@ -29,10 +29,10 @@ function DayDot({ iso, ledger, plan, today, onClick, size = 'md' }: { iso: strin
       onClick={onClick}
       aria-label={`${formatDateBR(iso, { weekday: 'long', day: '2-digit', month: 'long' })}${done ? ', treinado' : ''}`}
       className={cx(
-        'tabular flex items-center justify-center rounded-full font-semibold transition active:scale-90',
+        'tabular flex items-center justify-center rounded-md font-semibold transition active:scale-90',
         size === 'md' ? 'size-10 text-sm' : 'size-9 text-[13px]',
-        done && 'bg-accent text-on-accent shadow-[0_0_14px_-2px_var(--em-accent)]',
-        !done && isToday && 'ring-2 ring-accent text-fg',
+        done && 'bg-accent bg-gradient-to-b from-white/15 to-transparent text-on-accent shadow-[0_0_14px_-2px_var(--em-accent)]',
+        !done && isToday && 'border border-xp text-fg shadow-[0_0_12px_-3px_var(--em-xp),inset_0_0_10px_-4px_var(--em-xp)]',
         !done && !isToday && future && (rest ? 'text-subtle/60' : 'border border-line text-muted'),
         !done && !isToday && !future && (rest ? 'text-subtle' : 'bg-surface-2 text-subtle'),
       )}
@@ -55,17 +55,17 @@ export function WeekCalendar({ plan, ledger }: { plan: Plan; ledger: XpLedger })
   return (
     <Card className="p-4">
       <div className="mb-3 flex items-center justify-between">
-        <p className="text-sm font-semibold">
-          Semana <span className="tabular ml-1 text-muted">{done}/{goal} dias</span>
+        <p className="flex items-baseline gap-2">
+          <span className="sys-label text-[13px]">Semana</span> <span className="tabular text-sm text-muted">{done}/{goal} dias</span>
         </p>
-        <button type="button" onClick={() => setMonth(true)} className="-mr-1 inline-flex h-8 items-center gap-0.5 rounded-lg px-2 text-sm font-medium text-accent">
+        <button type="button" onClick={() => setMonth(true)} className="-mr-1 inline-flex h-8 items-center gap-0.5 rounded-lg px-2 font-display text-[15px] font-semibold uppercase tracking-[0.1em] text-accent">
           Mês <ChevronRight className="size-4" />
         </button>
       </div>
       <div className="grid grid-cols-7 gap-1">
         {week.map((iso, i) => (
           <div key={iso} className="flex flex-col items-center gap-1.5">
-            <span className={cx('text-xs', iso === today ? 'font-semibold text-fg' : 'text-subtle')}>{WEEKDAYS[i].letter}</span>
+            <span className={cx('font-display text-[13px] tracking-wider', iso === today ? 'font-bold text-xp' : 'text-subtle')}>{WEEKDAYS[i].letter}</span>
             <DayDot iso={iso} ledger={ledger} plan={plan} today={today} onClick={() => setDay(iso)} />
           </div>
         ))}

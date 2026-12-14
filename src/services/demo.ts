@@ -38,11 +38,11 @@ async function fakePhoto(label: string, waist: number): Promise<Blob> {
   const g = c.getContext('2d')
   if (!g) return new Blob([], { type: 'image/png' })
   const grd = g.createLinearGradient(0, 0, 0, 640)
-  grd.addColorStop(0, '#26262b')
-  grd.addColorStop(1, '#141416')
+  grd.addColorStop(0, '#13223f')
+  grd.addColorStop(1, '#070e1c')
   g.fillStyle = grd
   g.fillRect(0, 0, 480, 640)
-  g.fillStyle = '#3a3a41'
+  g.fillStyle = '#22365e'
   g.beginPath()
   g.arc(240, 120, 48, 0, Math.PI * 2)
   g.fill()
@@ -56,10 +56,10 @@ async function fakePhoto(label: string, waist: number): Promise<Blob> {
   g.lineTo(240 - w, 390)
   g.closePath()
   g.fill()
-  g.fillStyle = '#ff5a1f'
+  g.fillStyle = '#2f7bff'
   g.font = 'bold 28px sans-serif'
   g.fillText('DEMO', 20, 44)
-  g.fillStyle = '#a1a1aa'
+  g.fillStyle = '#93a6c8'
   g.font = '20px sans-serif'
   g.fillText(label, 20, 620)
   return new Promise((res) => c.toBlob((b) => res(b ?? new Blob()), 'image/jpeg', 0.8))

@@ -30,7 +30,7 @@ function ThemeSync() {
       const t = theme === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : theme
       document.documentElement.classList.toggle('dark', t === 'dark')
       document.documentElement.classList.toggle('light', t === 'light')
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0A0A0B' : '#F5F5F6')
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#03060D' : '#EEF3FB')
       try {
         localStorage.setItem('elm-theme', theme)
       } catch {

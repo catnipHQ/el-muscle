@@ -36,7 +36,7 @@ export default function ProgressPage() {
             aria-current={tab === t.id ? 'page' : undefined}
             className={cx(
               'flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition',
-              tab === t.id ? 'border-fg bg-fg text-bg' : 'border-line bg-surface text-muted hover:text-fg',
+              tab === t.id ? 'border-accent bg-accent-soft text-fg shadow-[0_0_14px_-4px_var(--em-accent)]' : 'border-line bg-surface text-muted hover:text-fg',
             )}
           >
             <t.icon className="size-4" /> {t.label}

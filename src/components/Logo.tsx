@@ -5,11 +5,11 @@ export function LogoMark({ className }: { className?: string }) {
     <svg viewBox="0 0 512 512" className={className} aria-hidden="true">
       <defs>
         <linearGradient id="em-logo-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#FF7A2E" />
-          <stop offset="1" stopColor="#E5341A" />
+          <stop offset="0" stopColor="#5FD0FF" />
+          <stop offset="1" stopColor="#2F6BFF" />
         </linearGradient>
       </defs>
-      <rect width="512" height="512" rx="116" fill="#0E0E10" />
+      <rect width="512" height="512" rx="116" fill="#050B18" />
       <path d="M140 352V170l116 116 116-116v182" fill="none" stroke="url(#em-logo-g)" strokeWidth="54" strokeLinejoin="miter" />
       <rect x="84" y="372" width="344" height="18" rx="9" fill="#F4F4F5" />
       <rect x="64" y="338" width="30" height="86" rx="10" fill="#F4F4F5" />

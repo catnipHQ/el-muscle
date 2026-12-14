@@ -28,17 +28,17 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-accent text-on-accent hover:bg-accent-strong active:brightness-95 font-semibold',
-  secondary: 'bg-surface-2 text-fg hover:bg-surface-3 border border-line',
+  primary: 'glow-accent bg-accent bg-gradient-to-b from-white/14 to-transparent text-on-accent hover:bg-accent-strong active:brightness-95 font-semibold',
+  secondary: 'bg-surface-2/80 text-fg hover:bg-surface-3 border border-line hover:border-xp/40',
   ghost: 'text-fg hover:bg-surface-2',
   danger: 'bg-danger/12 text-danger hover:bg-danger/20 border border-danger/30',
-  outline: 'border border-line text-fg hover:bg-surface-2',
+  outline: 'border border-xp/30 text-fg hover:bg-xp-soft',
 }
 const sizes: Record<Size, string> = {
   sm: 'h-9 px-3 text-sm gap-1.5 rounded-xl',
   md: 'h-11 px-4 text-[15px] gap-2 rounded-xl',
-  lg: 'h-13 px-5 text-base gap-2 rounded-2xl',
-  xl: 'h-16 px-6 text-lg gap-2.5 rounded-2xl',
+  lg: 'h-13 px-5 font-display text-[1.15rem] uppercase tracking-[0.12em] gap-2 rounded-xl',
+  xl: 'h-16 px-6 font-display text-[1.35rem] uppercase tracking-[0.12em] gap-2.5 rounded-xl',
   icon: 'h-11 w-11 rounded-xl',
 }
 
@@ -52,7 +52,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       disabled={disabled || loading}
       className={cx(
-        'inline-flex select-none items-center justify-center whitespace-nowrap transition-[background,transform,opacity] duration-150 active:scale-[0.98] disabled:opacity-45 disabled:active:scale-100',
+        'inline-flex select-none items-center justify-center whitespace-nowrap transition-[background,border-color,transform,opacity] duration-150 active:scale-[0.98] disabled:opacity-45 disabled:active:scale-100',
         variants[variant],
         sizes[size],
         block && 'w-full',
@@ -83,7 +83,7 @@ export function IconButton({ label, className, children, ...rest }: ButtonHTMLAt
 // ---------------------------------------------------------------- Card
 export function Card({ className, children, as: As = 'div', ...rest }: { className?: string; children: ReactNode; as?: 'div' | 'section' | 'article' } & React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <As className={cx('rounded-[var(--radius-card)] border border-line bg-surface', className)} {...rest}>
+    <As className={cx('sys-panel rounded-[var(--radius-card)]', className)} {...rest}>
       {children}
     </As>
   )
@@ -92,7 +92,10 @@ export function Card({ className, children, as: As = 'div', ...rest }: { classNa
 export function SectionTitle({ children, action, className }: { children: ReactNode; action?: ReactNode; className?: string }) {
   return (
     <div className={cx('mb-3 flex items-end justify-between gap-3', className)}>
-      <h2 className="font-display text-[1.35rem] font-semibold uppercase leading-none tracking-wide text-fg">{children}</h2>
+      <h2 className="flex items-center gap-2 font-display text-[1.3rem] font-semibold uppercase leading-none tracking-[0.08em] text-fg">
+        <span aria-hidden className="h-4 w-[3px] rounded-full bg-xp shadow-[0_0_8px_var(--em-xp)]" />
+        {children}
+      </h2>
       {action}
     </div>
   )
@@ -104,7 +107,7 @@ export function PageHeader({ title, subtitle, action, back }: { title: string; s
       <div className="flex min-w-0 items-start gap-2">
         {back}
         <div className="min-w-0">
-          <h1 className="font-display text-[2rem] font-bold uppercase leading-[0.95] tracking-wide">{title}</h1>
+          <h1 className="font-display text-[2rem] font-bold uppercase leading-[0.95] tracking-[0.06em] [text-shadow:0_0_22px_color-mix(in_srgb,var(--em-accent)_45%,transparent)]">{title}</h1>
           {subtitle && <p className="mt-1.5 text-sm text-muted">{subtitle}</p>}
         </div>
       </div>
@@ -158,7 +161,7 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
           className={cx(
             'min-w-0 flex-1 truncate rounded-lg px-2 font-medium transition sm:px-3',
             size === 'sm' ? 'h-8 text-xs' : 'h-9 text-sm',
-            value === o.value ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg',
+            value === o.value ? 'bg-accent-soft text-fg shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--em-accent)_55%,transparent)]' : 'text-muted hover:text-fg',
           )}
         >
           {o.label}
@@ -181,7 +184,7 @@ export function Field({ label, hint, children, error }: { label: ReactNode; hint
 }
 
 const inputCls =
-  'h-12 w-full rounded-xl border border-line bg-surface-2 px-3.5 text-[15px] text-fg placeholder:text-subtle outline-none transition focus:border-accent focus:bg-surface'
+  'h-12 w-full rounded-xl border border-line bg-surface-2 px-3.5 text-[15px] text-fg placeholder:text-subtle outline-none transition focus:border-accent focus:bg-surface focus:shadow-[0_0_0_3px_var(--em-accent-soft)]'
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { suffix?: string }>(function Input({ className, suffix, ...rest }, ref) {
   if (!suffix) return <input ref={ref} className={cx(inputCls, className)} {...rest} />
@@ -219,7 +222,7 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={cx('relative h-7 w-12 shrink-0 rounded-full transition', checked ? 'bg-accent' : 'bg-surface-3')}
+        className={cx('relative h-7 w-12 shrink-0 rounded-full transition', checked ? 'bg-accent shadow-[0_0_14px_-3px_var(--em-accent)]' : 'bg-surface-3')}
       >
         <span className={cx('absolute top-1 size-5 rounded-full bg-white shadow transition-all', checked ? 'left-6' : 'left-1')} />
       </button>
@@ -342,14 +345,14 @@ export function Sheet({
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
-      <div className="animate-fade absolute inset-0 bg-black/60 backdrop-blur-[2px]" onClick={onClose} />
+      <div className="animate-fade absolute inset-0 bg-[#01030a]/75 backdrop-blur-[3px]" onClick={onClose} />
       <div
         ref={panel}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         className={cx(
-          'animate-sheet-in sm:animate-pop relative flex max-h-[92dvh] w-full flex-col rounded-t-3xl border border-line bg-surface outline-none sm:rounded-3xl',
+          'sys-window animate-sheet-in sm:animate-pop relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl outline-none sm:rounded-2xl',
           size === 'md' && 'sm:max-w-lg',
           size === 'lg' && 'sm:max-w-2xl',
           size === 'full' && 'sm:max-w-4xl',
@@ -357,15 +360,15 @@ export function Sheet({
       >
         <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-surface-3 sm:hidden" />
         {title && (
-          <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-3">
-            <h3 className="font-display text-xl font-semibold uppercase tracking-wide">{title}</h3>
+          <div className="mx-5 flex items-center justify-between gap-3 border-b border-xp/20 pb-2 pt-3">
+            <h3 className="sys-label text-lg">{title}</h3>
             <IconButton label="Fechar" onClick={onClose} className="-mr-2">
               <X className="size-5" />
             </IconButton>
           </div>
         )}
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">{children}</div>
-        {footer && <div className="pb-safe border-t border-line px-5 py-3">{footer}</div>}
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 pt-3">{children}</div>
+        {footer && <div className="pb-safe border-t border-xp/20 px-5 py-3">{footer}</div>}
       </div>
     </div>,
     document.body,
@@ -438,7 +441,7 @@ export function Skeleton({ className }: { className?: string }) {
 export function ProgressBar({ value, className, tone = 'accent' }: { value: number; className?: string; tone?: 'accent' | 'success' }) {
   return (
     <div className={cx('h-1.5 overflow-hidden rounded-full bg-surface-3', className)} role="progressbar" aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}>
-      <div className={cx('h-full rounded-full transition-[width] duration-500', tone === 'accent' ? 'bg-accent' : 'bg-success')} style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} />
+      <div className={cx('h-full rounded-full transition-[width] duration-500', tone === 'accent' ? 'bg-accent shadow-[0_0_10px_var(--em-accent)]' : 'bg-success shadow-[0_0_10px_var(--em-success)]')} style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} />
     </div>
   )
 }

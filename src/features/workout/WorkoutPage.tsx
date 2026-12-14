@@ -430,7 +430,7 @@ function ActiveWorkout({ initial }: { initial: Session }) {
                             type="button"
                             title={o.hint}
                             onClick={() => setSet(s.currentIndex, st.uid, { rir: st.rir === o.value ? undefined : o.value })}
-                            className={cx('h-8 rounded-lg px-2.5 text-xs font-medium transition', st.rir === o.value ? 'bg-fg text-bg' : 'bg-surface-3 text-muted')}
+                            className={cx('h-8 rounded-lg px-2.5 text-xs font-medium transition', st.rir === o.value ? 'bg-accent text-on-accent' : 'bg-surface-3 text-muted')}
                           >
                             {o.label}
                           </button>
