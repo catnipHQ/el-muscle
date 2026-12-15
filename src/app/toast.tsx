@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
-import { CheckCircle2, AlertTriangle, Info, Trophy } from 'lucide-react'
+import { CheckCircle2, AlertTriangle, Info, Trophy, Sparkles, Skull } from 'lucide-react'
 import { cx } from '../components/ui'
 
-type Tone = 'success' | 'error' | 'info' | 'pr'
+type Tone = 'success' | 'error' | 'info' | 'pr' | 'xp' | 'penalty'
 interface Toast {
   id: number
   text: string
@@ -16,9 +16,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const push = useCallback((text: string, tone: Tone = 'success') => {
     const id = Date.now() + Math.random()
     setItems((l) => [...l.slice(-2), { id, text, tone }])
-    window.setTimeout(() => setItems((l) => l.filter((t) => t.id !== id)), tone === 'pr' ? 4200 : 2800)
+    window.setTimeout(() => setItems((l) => l.filter((t) => t.id !== id)), tone === 'pr' || tone === 'penalty' ? 4200 : 2800)
   }, [])
-  const icon = { success: CheckCircle2, error: AlertTriangle, info: Info, pr: Trophy }
+  const icon = { success: CheckCircle2, error: AlertTriangle, info: Info, pr: Trophy, xp: Sparkles, penalty: Skull }
+  const head = { success: 'Sistema', error: 'Alerta', info: 'Sistema', pr: 'Recorde', xp: 'Recompensa', penalty: 'Penalidade' }
   return (
     <Ctx.Provider value={push}>
       {children}
@@ -28,13 +29,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           return (
             <div
               key={t.id}
+              role="status"
               className={cx(
-                'animate-fade-up flex max-w-md items-center gap-2.5 rounded-2xl border px-4 py-3 text-sm font-medium shadow-xl',
-                t.tone === 'pr' ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface-2 text-fg',
+                'animate-pop w-full max-w-sm overflow-hidden rounded-lg text-sm backdrop-blur-xl',
+                t.tone === 'error' || t.tone === 'penalty' ? 'sys-window-danger' : 'sys-window',
               )}
             >
-              <Icon className={cx('size-4 shrink-0', t.tone === 'error' && 'text-danger', t.tone === 'success' && 'text-success', t.tone === 'info' && 'text-info')} />
-              {t.text}
+              <div className={cx('flex items-center gap-1.5 border-b px-3 py-1 font-display text-[11px] font-bold uppercase tracking-[0.28em]', t.tone === 'error' || t.tone === 'penalty' ? 'border-danger/30 text-danger' : 'border-xp/20 text-xp')}>
+                <Icon className="size-3.5" />
+                <span className="sys-bracket">{head[t.tone]}</span>
+              </div>
+              <p className="px-3 py-2.5 font-medium text-fg">{t.text}</p>
             </div>
           )
         })}

@@ -1,21 +1,65 @@
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Activity, Dumbbell, Home, LayoutGrid, Smartphone, User, Monitor, Play, FlaskConical } from 'lucide-react'
+import { Activity, Dumbbell, Home, Smartphone, User, Monitor, Play, FlaskConical, Swords, Footprints, ListChecks } from 'lucide-react'
 import { useState } from 'react'
 import { Logo } from './Logo'
 import { cx } from './ui'
 import { useActiveSession, useNow, useSettings } from '../app/hooks'
 import { activeMs } from '../services/sessions'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../db/db'
+import { RUN_LABEL, fmtKm, liveElapsedMs, totalMeters } from '../services/run'
 import { fmtDuration } from '../lib/format'
 
 export const NAV = [
   { to: '/', label: 'Início', icon: Home, end: true },
-  { to: '/treinos', label: 'Treinos', icon: LayoutGrid },
-  { to: '/exercicios', label: 'Exercícios', icon: Dumbbell },
+  { to: '/treinos', label: 'Treino', icon: Swords },
+  { to: '/corrida', label: 'Corrida', icon: Footprints },
+  { to: '/habitos', label: 'Hábitos', icon: ListChecks },
   { to: '/evolucao', label: 'Evolução', icon: Activity },
-  { to: '/perfil', label: 'Perfil', icon: User },
 ]
 
+/** Itens extras da barra lateral (no celular ficam dentro das outras telas). */
+const SIDE_EXTRA = [
+  { to: '/exercicios', label: 'Exercícios', icon: Dumbbell, end: false },
+  { to: '/perfil', label: 'Perfil', icon: User, end: false },
+]
+
+/** Partículas de mana subindo no fundo (decorativo). */
+function ManaParticles() {
+  const dots = Array.from({ length: 16 }, (_, i) => ({
+    left: (i * 37 + 11) % 100,
+    dur: 14 + ((i * 7) % 11),
+    delay: -((i * 5.3) % 20),
+    size: 2 + (i % 3),
+  }))
+  return (
+    <div aria-hidden className="mana-particles">
+      {dots.map((d, i) => (
+        <span key={i} style={{ left: `${d.left}%`, animationDuration: `${d.dur}s`, animationDelay: `${d.delay}s`, width: d.size, height: d.size }} />
+      ))}
+    </div>
+  )
+}
+
 export const IN_FRAME = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('frame')
+
+function RunBanner() {
+  const run = useLiveQuery(() => db.liveRun.get('live'), [])
+  const now = useNow(1000, !!run && !run.paused)
+  const nav = useNavigate()
+  const loc = useLocation()
+  if (!run || loc.pathname === '/corrida') return null
+  return (
+    <button type="button" onClick={() => nav('/corrida')} className="glow-xp animate-fade-up mb-2 flex w-full items-center gap-3 rounded-xl border border-xp/40 bg-xp-soft px-4 py-3 text-left">
+      <Footprints className="size-5 shrink-0 text-xp" />
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-sm font-semibold">{RUN_LABEL[run.kind]} {run.paused ? 'pausada' : 'em andamento'} · {fmtKm(totalMeters(run.segments))} km</div>
+        <div className="text-xs text-muted">Toque para ver o mapa</div>
+      </div>
+      <span className="tabular font-display text-xl font-bold text-xp">{fmtDuration(liveElapsedMs(run, now) / 1000)}</span>
+    </button>
+  )
+}
 
 function ActiveBanner() {
   const session = useActiveSession()
@@ -56,7 +100,7 @@ export function AppShell() {
         </div>
         <p className="max-w-md text-center text-xs text-subtle">Prévia de celular (390 × 844). Os dados são os mesmos da versão desktop — tudo é salvo localmente.</p>
         <div className="rounded-[3rem] border-[10px] border-[#0c1528] bg-black p-1 shadow-2xl ring-1 ring-line">
-          <iframe title="Prévia de celular do El Muscle" src={src} className="rounded-[2.3rem] bg-bg" style={{ width: 390, height: 844 }} />
+          <iframe title="Prévia de celular do El Rise" src={src} className="rounded-[2.3rem] bg-bg" style={{ width: 390, height: 844 }} />
         </div>
       </div>
     )
@@ -64,11 +108,12 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-full">
+      <ManaParticles />
       {/* Barra lateral (desktop) */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-xp/15 bg-surface/70 px-4 py-6 backdrop-blur-xl lg:flex">
+      <aside className="sticky top-0 z-10 hidden h-dvh w-64 shrink-0 flex-col border-r border-arcane/20 bg-surface/70 px-4 py-6 backdrop-blur-xl lg:flex">
         <Logo className="px-2" />
         <nav className="mt-8 flex flex-col gap-1" aria-label="Navegação principal">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {[...NAV, ...SIDE_EXTRA].map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -96,7 +141,7 @@ export function AppShell() {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-[1] flex min-w-0 flex-1 flex-col">
         {settings.demo && (
           <div className="pt-safe bg-warning/15 text-warning lg:hidden">
             <div className="flex items-center justify-center gap-1.5 py-1.5 text-xs font-medium">
@@ -106,6 +151,7 @@ export function AppShell() {
         )}
         <main className={cx('mx-auto w-full max-w-5xl flex-1 px-4 pb-32 sm:px-6 lg:px-10 lg:pb-12', settings.demo ? 'pt-4' : 'pt-[max(env(safe-area-inset-top),1rem)]', 'lg:pt-8')}>
           <div className="mb-4 empty:hidden">
+            <RunBanner />
             <ActiveBanner />
           </div>
           <Outlet />
@@ -113,7 +159,7 @@ export function AppShell() {
       </div>
 
       {/* Navegação inferior (celular) */}
-      <nav aria-label="Navegação principal" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-xp/20 bg-bg/88 shadow-[0_-12px_30px_-18px_var(--em-xp)] backdrop-blur-xl lg:hidden">
+      <nav aria-label="Navegação principal" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-arcane/25 bg-bg/88 shadow-[0_-12px_30px_-18px_var(--em-arcane)] backdrop-blur-xl lg:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-5">
           {NAV.map(({ to, label, icon: Icon, end }) => (
             <NavLink

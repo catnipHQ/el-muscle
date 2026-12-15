@@ -3,7 +3,9 @@ import type {
   BodyEntry,
   CardioEntry,
   CustomExercise,
+  HabitDef,
   HabitEntry,
+  LiveRun,
   PersonalRecord,
   Plan,
   Profile,
@@ -11,10 +13,11 @@ import type {
   Session,
   Settings,
   UnlockedAchievement,
+  WorkoutTemplate,
 } from './models'
 
 export const DB_NAME = 'el-muscle'
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
 export class ElMuscleDB extends Dexie {
   profile!: EntityTable<Profile, 'id'>
@@ -28,11 +31,14 @@ export class ElMuscleDB extends Dexie {
   records!: EntityTable<PersonalRecord, 'id'>
   achievements!: EntityTable<UnlockedAchievement, 'id'>
   customExercises!: EntityTable<CustomExercise, 'id'>
+  habitDefs!: EntityTable<HabitDef, 'id'>
+  workoutTemplates!: EntityTable<WorkoutTemplate, 'id'>
+  liveRun!: EntityTable<LiveRun, 'id'>
 
   constructor(name = DB_NAME) {
     super(name)
     // Novas versões do esquema devem ser adicionadas com this.version(n).stores(...).upgrade(...)
-    this.version(SCHEMA_VERSION).stores({
+    this.version(1).stores({
       profile: 'id',
       settings: 'id',
       plans: 'id, active, createdAt',
@@ -44,6 +50,12 @@ export class ElMuscleDB extends Dexie {
       records: 'id, exerciseId, date',
       achievements: 'id',
       customExercises: 'id',
+    })
+    // v2 (El Rise): hábitos personalizáveis, treinos salvos e corrida com GPS em andamento.
+    this.version(2).stores({
+      habitDefs: 'id, order',
+      workoutTemplates: 'id, updatedAt',
+      liveRun: 'id',
     })
   }
 }
@@ -62,6 +74,8 @@ export const ALL_TABLES = [
   'records',
   'achievements',
   'customExercises',
+  'habitDefs',
+  'workoutTemplates',
 ] as const
 
 export type TableName = (typeof ALL_TABLES)[number]

@@ -1,5 +1,5 @@
 /**
- * Modelos de domínio do El Muscle.
+ * Modelos de domínio do El Rise.
  * Todos os identificadores são strings estáveis (snake_case) para permitir backups e migrações.
  */
 

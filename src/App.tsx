@@ -9,6 +9,8 @@ import { AppShell } from './components/Layout'
 import { Spinner, Button } from './components/ui'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { HomePage } from './features/home/HomePage'
+import { RunTracker } from './features/run/tracker'
+import { ensureHabitDefs } from './services/habits'
 
 const Onboarding = lazy(() => import('./features/onboarding/Onboarding'))
 const PlanPage = lazy(() => import('./features/plan/PlanPage'))
@@ -22,6 +24,10 @@ const ProfilePage = lazy(() => import('./features/profile/ProfilePage'))
 const EditProfilePage = lazy(() => import('./features/profile/EditProfilePage'))
 const WorkoutPage = lazy(() => import('./features/workout/WorkoutPage'))
 const SummaryPage = lazy(() => import('./features/workout/SummaryPage'))
+const BuilderPage = lazy(() => import('./features/plan/BuilderPage'))
+const HabitsPage = lazy(() => import('./features/habits/HabitsPage'))
+const RunPage = lazy(() => import('./features/run/RunPage'))
+const RunDetailPage = lazy(() => import('./features/run/RunDetailPage'))
 
 function ThemeSync() {
   const { theme } = useSettings()
@@ -30,7 +36,7 @@ function ThemeSync() {
       const t = theme === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : theme
       document.documentElement.classList.toggle('dark', t === 'dark')
       document.documentElement.classList.toggle('light', t === 'light')
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#03060D' : '#EEF3FB')
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#05040D' : '#EEF3FB')
       try {
         localStorage.setItem('elm-theme', theme)
       } catch {
@@ -70,7 +76,7 @@ function UpdatePrompt() {
   if (!update) return null
   return (
     <div className="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-line bg-surface-2 p-3 shadow-xl lg:bottom-6">
-      <p className="flex-1 text-sm">Nova versão do El Muscle disponível.</p>
+      <p className="flex-1 text-sm">Nova versão do El Rise disponível.</p>
       <Button size="sm" onClick={update}>
         Atualizar
       </Button>
@@ -97,6 +103,11 @@ function Gate() {
               <Route index element={<HomePage />} />
               <Route path="/treinos" element={<PlanPage />} />
               <Route path="/treinos/dia/:wd" element={<DayPage />} />
+              <Route path="/treinos/montar" element={<BuilderPage />} />
+              <Route path="/treinos/montar/:id" element={<BuilderPage />} />
+              <Route path="/corrida" element={<RunPage />} />
+              <Route path="/corrida/:id" element={<RunDetailPage />} />
+              <Route path="/habitos" element={<HabitsPage />} />
               <Route path="/cardio" element={<CardioPage />} />
               <Route path="/exercicios" element={<LibraryPage />} />
               <Route path="/exercicios/novo" element={<CustomExercisePage />} />
@@ -110,6 +121,7 @@ function Gate() {
           </>
         )}
       </Routes>
+      {profile && <RunTracker />}
     </Suspense>
   )
 }
@@ -117,6 +129,7 @@ function Gate() {
 export function App() {
   useEffect(() => {
     void requestPersistentStorage()
+    void ensureHabitDefs()
   }, [])
   return (
     <ErrorBoundary>

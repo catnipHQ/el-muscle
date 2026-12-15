@@ -55,3 +55,26 @@ describe('níveis', () => {
     expect(buildLedger(input, s.id, today).total).toBe(0)
   })
 })
+
+describe('sequência de dias treinados', () => {
+  const cardio = (date: string, minutes = 20) => ({ id: `c${date}`, date, startedAt: 0, kind: 'walk' as const, minutes, intensity: 'leve' as const, kcalEstimate: 0 })
+
+  it('cardio também conta para a sequência', () => {
+    const today = new Date()
+    const d = (n: number) => isoDate(addDays(today, -n))
+    const l = buildLedger({ sessions: [session(d(1))], cardio: [cardio(d(0), 5)], body: [], habits: [], plan: planWithRest(-1) }, undefined, today)
+    expect(l.trainedDays.has(d(0))).toBe(true)
+    expect(l.streak).toBe(2)
+  })
+
+  it('hoje ainda sem treino não zera a sequência e o recorde é guardado', () => {
+    const today = new Date()
+    const d = (n: number) => isoDate(addDays(today, -n))
+    // 4 dias seguidos, um dia perdido, depois ontem e anteontem
+    const sessions = [d(8), d(7), d(6), d(5), d(2), d(1)].map((x) => session(x))
+    const l = buildLedger({ sessions, cardio: [], body: [], habits: [], plan: planWithRest(-1) }, undefined, today)
+    expect(l.streak).toBe(2)
+    expect(l.bestStreak).toBe(4)
+    expect(l.firstDay).toBe(d(8))
+  })
+})

@@ -8,29 +8,31 @@
 /* ---------- Design tokens El Muscle · tema "Sistema" ---------- */
 :root,
 .dark {
-  --em-bg: #03060d;
-  --em-surface: #070e1c;
-  --em-surface-2: #0c172d;
-  --em-surface-3: #13223f;
-  --em-border: #1a2c50;
-  --em-text: #e8f0ff;
-  --em-muted: #93a6c8;
-  --em-subtle: #5f7398;
-  --em-accent: #2f7bff;
-  --em-accent-strong: #5a97ff;
-  --em-accent-soft: rgb(47 123 255 / 0.16);
+  --em-bg: #05040d;
+  --em-surface: #0a0918;
+  --em-surface-2: #110f27;
+  --em-surface-3: #1a1739;
+  --em-border: #262252;
+  --em-text: #eceaff;
+  --em-muted: #a29ecb;
+  --em-subtle: #6d6898;
+  --em-accent: #3d7dff;
+  --em-accent-strong: #6aa2ff;
+  --em-accent-soft: rgb(61 125 255 / 0.16);
   --em-on-accent: #ffffff;
   --em-success: #2ee6a0;
   --em-warning: #ffb547;
   --em-danger: #ff4d6a;
-  --em-info: #42d4ff;
-  --em-muscle-idle: #13213d;
-  --em-muscle-stroke: #22365e;
-  --em-xp: #42d4ff;
-  --em-xp-soft: rgb(66 212 255 / 0.12);
-  --em-arcane: #a774ff;
-  --em-grid: rgb(66 160 255 / 0.045);
-  --em-halo: rgb(47 123 255 / 0.2);
+  --em-info: #4fd6ff;
+  --em-muscle-idle: #17143a;
+  --em-muscle-stroke: #2a2560;
+  --em-xp: #4fd6ff;
+  --em-xp-soft: rgb(79 214 255 / 0.11);
+  --em-arcane: #9d63ff;
+  --em-arcane-soft: rgb(157 99 255 / 0.14);
+  --em-grid: rgb(120 110 255 / 0.04);
+  --em-halo: rgb(61 125 255 / 0.2);
+  --em-halo-2: rgb(157 99 255 / 0.16);
   color-scheme: dark;
 }
 
@@ -58,6 +60,8 @@
   --em-arcane: #7c3aed;
   --em-grid: rgb(31 95 224 / 0.05);
   --em-halo: rgb(47 123 255 / 0.12);
+  --em-halo-2: rgb(124 58 237 / 0.08);
+  --em-arcane-soft: rgb(124 58 237 / 0.1);
   color-scheme: light;
 }
 
@@ -81,6 +85,7 @@
   --color-xp: var(--em-xp);
   --color-xp-soft: var(--em-xp-soft);
   --color-arcane: var(--em-arcane);
+  --color-arcane-soft: var(--em-arcane-soft);
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Barlow Condensed', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   /* Cantos mais secos: visual de painel/HUD. */
@@ -109,9 +114,13 @@
     /* Halo azul no topo + grade fina, como uma tela de sistema. */
     background-image:
       radial-gradient(900px 520px at 50% -180px, var(--em-halo), transparent 70%),
+      radial-gradient(700px 600px at 100% 110%, var(--em-halo-2), transparent 70%),
+      radial-gradient(600px 500px at -10% 60%, color-mix(in srgb, var(--em-halo-2) 60%, transparent), transparent 70%),
       linear-gradient(var(--em-grid) 1px, transparent 1px),
       linear-gradient(90deg, var(--em-grid) 1px, transparent 1px);
     background-size:
+      100% 100%,
+      100% 100%,
       100% 100%,
       32px 32px,
       32px 32px;
@@ -283,6 +292,7 @@
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--em-bg) 60%, transparent),
     0 0 32px -10px color-mix(in srgb, var(--em-xp) 55%, transparent),
+    0 18px 50px -24px color-mix(in srgb, var(--em-arcane) 70%, transparent),
     inset 0 0 24px -12px color-mix(in srgb, var(--em-xp) 50%, transparent);
 }
 /* Título no estilo de cabeçalho de janela do sistema. */
@@ -320,6 +330,147 @@
 }
 @utility animate-crossfade {
   animation: em-crossfade 3.2s ease-in-out infinite;
+}
+
+
+/* ---------- Extras do tema "Despertar" (El Rise) ---------- */
+@utility glow-arcane {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--em-arcane) 45%, transparent),
+    0 0 28px -6px color-mix(in srgb, var(--em-arcane) 60%, transparent);
+}
+@utility text-glow-arcane {
+  text-shadow: 0 0 18px color-mix(in srgb, var(--em-arcane) 70%, transparent);
+}
+/* Janela de alerta (penalidade / aviso do sistema) em vermelho. */
+@utility sys-window-danger {
+  background:
+    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--em-danger) 14%, transparent), transparent 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--em-surface-2) 92%, transparent), color-mix(in srgb, var(--em-surface) 96%, transparent));
+  border: 1px solid color-mix(in srgb, var(--em-danger) 45%, transparent);
+  box-shadow: 0 0 30px -10px color-mix(in srgb, var(--em-danger) 60%, transparent);
+}
+/* Título "[ TEXTO ]" com colchetes do sistema. */
+@utility sys-bracket {
+  &::before {
+    content: '[ ';
+    opacity: 0.7;
+  }
+  &::after {
+    content: ' ]';
+    opacity: 0.7;
+  }
+}
+@keyframes em-float-up {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-110vh) scale(0.4);
+    opacity: 0;
+  }
+}
+@keyframes em-pulse-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes em-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 0.4;
+  }
+  94% {
+    opacity: 1;
+  }
+  96% {
+    opacity: 0.6;
+  }
+}
+@keyframes em-shine {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+@utility animate-pulse-ring {
+  animation: em-pulse-ring 1.8s ease-out infinite;
+}
+@utility animate-flicker {
+  animation: em-flicker 5s linear infinite;
+}
+@utility text-shine {
+  background: linear-gradient(90deg, var(--em-text) 0%, var(--em-xp) 25%, var(--em-arcane) 50%, var(--em-text) 75%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: em-shine 6s linear infinite;
+}
+/* Partículas de mana subindo no fundo. */
+.mana-particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.mana-particles span {
+  position: absolute;
+  bottom: -10px;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--em-xp);
+  box-shadow: 0 0 8px 2px color-mix(in srgb, var(--em-xp) 70%, transparent);
+  animation: em-float-up linear infinite;
+}
+.mana-particles span:nth-child(3n) {
+  background: var(--em-arcane);
+  box-shadow: 0 0 8px 2px color-mix(in srgb, var(--em-arcane) 70%, transparent);
+}
+.light .mana-particles {
+  display: none;
+}
+
+/* ---------- Mapa (Leaflet) no tema escuro ---------- */
+.leaflet-container {
+  background: var(--em-surface) !important;
+  font-family: var(--font-sans) !important;
+}
+/* Blocos claros do OSM viram um mapa escuro azulado. */
+.run-map-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(195deg) brightness(0.82) contrast(0.92) saturate(0.6);
+}
+.leaflet-control-attribution {
+  background: color-mix(in srgb, var(--em-bg) 75%, transparent) !important;
+  color: var(--em-subtle) !important;
+  font-size: 9px !important;
+}
+.leaflet-control-attribution a {
+  color: var(--em-muted) !important;
+}
+.leaflet-bar a {
+  background: var(--em-surface-2) !important;
+  color: var(--em-text) !important;
+  border-color: var(--em-border) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -156,7 +156,7 @@ export function GoalFields({ d, set }: { d: Draft; set: Setter }) {
       </div>
       {(d.goals.primary === 'gordura_abdominal' || d.goals.secondary.includes('gordura_abdominal')) && (
         <p className="rounded-xl border border-info/30 bg-info/10 p-3 text-sm text-fg">
-          Exercícios abdominais fortalecem o core, mas não queimam gordura localizada. O El Muscle combina musculação, cardio e acompanhamento da cintura para uma redução sistêmica e sustentável.
+          Exercícios abdominais fortalecem o core, mas não queimam gordura localizada. O El Rise combina musculação, cardio e acompanhamento da cintura para uma redução sistêmica e sustentável.
         </p>
       )}
     </div>
@@ -234,7 +234,7 @@ export function ScheduleFields({ d, set }: { d: Draft; set: Setter }) {
           })}
         </div>
         <p className="mt-2 text-xs text-subtle">
-          {d.trainingDays.length} dia(s). O El Muscle distribui musculação, cardio e recuperação — nem todo dia disponível será de treino intenso.
+          {d.trainingDays.length} dia(s). O El Rise distribui musculação, cardio e recuperação — nem todo dia disponível será de treino intenso.
         </p>
       </div>
       <div>

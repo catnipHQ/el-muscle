@@ -17,16 +17,16 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'logo.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
         id: base,
-        name: 'El Muscle',
-        short_name: 'El Muscle',
-        description: 'Musculação, cardio e evolução corporal. Evolua a cada repetição.',
+        name: 'El Rise',
+        short_name: 'El Rise',
+        description: 'Treino, corrida e hábitos com sistema de nível. Suba de nível na vida real.',
         lang: 'pt-BR',
         start_url: base,
         scope: base,
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#03060D',
-        theme_color: '#03060D',
+        background_color: '#05040D',
+        theme_color: '#05040D',
         categories: ['health', 'fitness', 'sports'],
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
@@ -40,6 +40,16 @@ export default defineConfig({
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         runtimeCaching: [
+          {
+            // Blocos do mapa (corrida): guarda os mais recentes para abrir trajetos sem internet
+            urlPattern: ({ url }) => url.hostname === 'tile.openstreetmap.org',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'map-tiles',
+              expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 14 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
           {
             // Imagens de demonstração do dataset aberto free-exercise-db (domínio público)
             urlPattern: ({ url }) =>

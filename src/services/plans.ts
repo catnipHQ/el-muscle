@@ -60,7 +60,7 @@ export async function createEmptyPlan(profile: Profile): Promise<Plan> {
     cycleWeeks: profile.experience === 'avancado' ? 4 : profile.experience === 'intermediario' ? 5 : 6,
     deloadWeek: profile.experience === 'iniciante' ? 0 : profile.experience === 'intermediario' ? 5 : 4,
     days,
-    rationale: ['Divisão personalizada criada por você. O El Muscle continua validando volume, recuperação e equilíbrio.'],
+    rationale: ['Divisão personalizada criada por você. O El Rise continua validando volume, recuperação e equilíbrio.'],
     issues: [],
     seed: 0,
     active: 1,

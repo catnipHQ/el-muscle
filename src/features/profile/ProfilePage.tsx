@@ -496,7 +496,7 @@ export default function ProfilePage() {
         )}
       </Sheet>
 
-      <Sheet open={install} onClose={() => setInstall(false)} title="Instalar o El Muscle">
+      <Sheet open={install} onClose={() => setInstall(false)} title="Instalar o El Rise">
         <InstallGuide installable={installable} />
       </Sheet>
 
@@ -549,7 +549,7 @@ export default function ProfilePage() {
 function InstallGuide({ installable }: { installable: boolean }) {
   const p = platform()
   const toast = useToast()
-  if (isStandalone()) return <p className="text-sm text-muted">O El Muscle já está instalado e rodando como aplicativo neste aparelho.</p>
+  if (isStandalone()) return <p className="text-sm text-muted">O El Rise já está instalado e rodando como aplicativo neste aparelho.</p>
   return (
     <div className="space-y-5 text-sm">
       {installable && (
@@ -568,7 +568,7 @@ function InstallGuide({ installable }: { installable: boolean }) {
       <div className={p === 'android' ? '' : 'opacity-80'}>
         <p className="font-semibold">Android (Chrome)</p>
         <ol className="mt-1 list-decimal space-y-1 pl-5 text-muted">
-          <li>Abra o El Muscle no Chrome.</li>
+          <li>Abra o El Rise no Chrome.</li>
           <li>Toque no menu ⋮ (canto superior direito).</li>
           <li>Escolha “Instalar app” ou “Adicionar à tela inicial”.</li>
           <li>Confirme. O ícone aparece junto aos outros apps.</li>
@@ -577,7 +577,7 @@ function InstallGuide({ installable }: { installable: boolean }) {
       <div className={p === 'ios' ? '' : 'opacity-80'}>
         <p className="font-semibold">iPhone / iPad (Safari)</p>
         <ol className="mt-1 list-decimal space-y-1 pl-5 text-muted">
-          <li>Abra o El Muscle no Safari.</li>
+          <li>Abra o El Rise no Safari.</li>
           <li>Toque em Compartilhar (quadrado com seta para cima).</li>
           <li>Role e toque em “Adicionar à Tela de Início”.</li>
           <li>Toque em “Adicionar”.</li>
@@ -586,7 +586,7 @@ function InstallGuide({ installable }: { installable: boolean }) {
       </div>
       <div className={p === 'desktop' ? '' : 'opacity-80'}>
         <p className="font-semibold">Computador (Chrome/Edge)</p>
-        <p className="mt-1 text-muted">Clique no ícone de instalação na barra de endereço ou no menu → “Instalar El Muscle”.</p>
+        <p className="mt-1 text-muted">Clique no ícone de instalação na barra de endereço ou no menu → “Instalar El Rise”.</p>
       </div>
       <p className="text-xs text-subtle">Depois de instalado, o app funciona offline. Os dados continuam apenas neste aparelho.</p>
     </div>

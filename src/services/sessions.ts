@@ -1,5 +1,5 @@
 import { db, getSettings } from '../db/db'
-import type { PersonalRecord, Plan, PlanDay, Session, SessionExercise, SetLog, Weekday, CardioEntry } from '../db/models'
+import type { PersonalRecord, Plan, PlanDay, PlannedExercise, Session, SessionExercise, SetLog, Weekday, CardioEntry } from '../db/models'
 import { getExercise } from '../data/exercises'
 import { applyWeekModifiers, suggestNext } from '../engine/progression'
 import { exerciseHistory } from './history'
@@ -59,6 +59,29 @@ export async function startSessionFromDay(plan: Plan, weekday: Weekday, opts: { 
     currentIndex: 0,
     notes: '',
     demo: plan.demo,
+  }
+  await db.sessions.put(session)
+  return session
+}
+
+/** Inicia um treino montado na hora (por foco ou salvo em "Meus treinos"). */
+export async function startCustomSession(title: string, planned: PlannedExercise[]): Promise<Session> {
+  const existing = await db.sessions.where('status').equals('active').first()
+  if (existing) return existing
+  const exercises: SessionExercise[] = []
+  for (const pe of planned) exercises.push(await buildSessionExercise(pe.exerciseId, pe.sets, pe.repMin, pe.repMax, pe.rir, pe.restSec))
+  const session: Session = {
+    id: uid('ses'),
+    date: isoDate(),
+    startedAt: Date.now(),
+    status: 'active',
+    paused: false,
+    pausedMs: 0,
+    title,
+    exercises,
+    plannedCardio: [],
+    currentIndex: 0,
+    notes: '',
   }
   await db.sessions.put(session)
   return session

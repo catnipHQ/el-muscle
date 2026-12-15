@@ -4,7 +4,7 @@ import { MUSCLES } from '../data/muscles'
 import { cx } from './ui'
 
 /**
- * Mapa anatômico interativo em SVG (frente e costas), desenhado para o El Muscle.
+ * Mapa anatômico interativo em SVG (frente e costas), desenhado para o El Rise.
  * Cada músculo é um caminho do lado esquerdo espelhado para o direito.
  */
 

@@ -11,7 +11,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     return { error }
   }
   componentDidCatch(error: Error) {
-    console.error('[El Muscle]', error)
+    console.error('[El Rise]', error)
   }
   render() {
     if (!this.state.error) return this.props.children

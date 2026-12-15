@@ -72,9 +72,10 @@ export default function Onboarding() {
           <h1 className="animate-fade-up mt-10 font-display text-6xl font-bold uppercase leading-[0.9] tracking-wide">
             El
             <br />
-            <span className="text-accent">Muscle</span>
+            <span className="text-glow-xp text-xp">Rise</span>
           </h1>
-          <p className="mt-3 text-lg text-muted">Evolua a cada repetição.</p>
+          <p className="mt-3 font-display text-lg uppercase tracking-[0.2em] text-arcane">[ Você foi escolhido como Jogador ]</p>
+          <p className="mt-2 text-base text-muted">Suba de nível na vida real: treino, corrida e hábitos viram XP.</p>
           <ul className="mt-10 space-y-4 text-sm text-muted">
             <li className="flex gap-3">
               <Sparkles className="size-5 shrink-0 text-accent" /> Rotinas geradas a partir do seu perfil, validadas com princípios do ACSM, NSCA e OMS.

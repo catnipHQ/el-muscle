@@ -44,7 +44,7 @@ export async function exportBackup(opts: { includePhotos?: boolean } = {}): Prom
 export async function downloadBackup(includePhotos = true): Promise<string> {
   const data = await exportBackup({ includePhotos })
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' })
-  const name = `el-muscle-backup-${data.exportedAt.slice(0, 10)}.json`
+  const name = `el-rise-backup-${data.exportedAt.slice(0, 10)}.json`
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
@@ -65,8 +65,8 @@ export function parseBackup(text: string): BackupFile {
     throw new Error('O arquivo não é um JSON válido.')
   }
   const b = data as BackupFile
-  if (!b || b.app !== BACKUP_APP_ID || typeof b.schema !== 'number' || typeof b.tables !== 'object') throw new Error('Este arquivo não é um backup do El Muscle.')
-  if (b.schema > SCHEMA_VERSION) throw new Error('Backup criado por uma versão mais nova do app. Atualize o El Muscle antes de importar.')
+  if (!b || b.app !== BACKUP_APP_ID || typeof b.schema !== 'number' || typeof b.tables !== 'object') throw new Error('Este arquivo não é um backup do El Rise.')
+  if (b.schema > SCHEMA_VERSION) throw new Error('Backup criado por uma versão mais nova do app. Atualize o El Rise antes de importar.')
   return b
 }
 
@@ -90,6 +90,7 @@ export async function wipeAll(): Promise<void> {
   await db.transaction('rw', ALL_TABLES.map((t) => db.table(t)), async () => {
     for (const t of ALL_TABLES) await db.table(t).clear()
   })
+  await db.liveRun.clear()
   try {
     localStorage.removeItem('elm-theme')
   } catch {

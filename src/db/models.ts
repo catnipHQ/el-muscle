@@ -82,6 +82,8 @@ export interface Settings {
   /** Links de vídeo adicionados pelo usuário por exercício */
   videos: Record<string, string>
   weeklyGoalSessions?: number
+  /** Hábitos padrão já foram criados (evita recriar se o usuário apagar todos) */
+  habitsSeeded?: boolean
 }
 
 export interface PlannedExercise {
@@ -196,6 +198,36 @@ export interface CardioEntry {
   sessionId?: string
   notes?: string
   demo?: boolean
+  /** Atividade gravada com GPS (corrida/caminhada ao ar livre) */
+  gps?: boolean
+  title?: string
+  /** Trajeto: um segmento por trecho sem pausa */
+  route?: RunPoint[][]
+  /** Tempo em movimento (s) — sem pausas */
+  movingSec?: number
+  steps?: number
+  elevGainM?: number
+  /** Tempo (s) de cada quilômetro completo */
+  splits?: number[]
+}
+
+/** Ponto do GPS: [latitude, longitude, timestamp(ms), altitude(m) | null, precisão(m)] */
+export type RunPoint = [number, number, number, number | null, number]
+
+export type RunKind = 'run' | 'walk'
+
+/** Corrida/caminhada em andamento (sobrevive a recarregar a página). */
+export interface LiveRun {
+  id: 'live'
+  kind: RunKind
+  startedAt: number
+  paused: boolean
+  pausedAt?: number
+  pausedMs: number
+  segments: RunPoint[][]
+  steps: number
+  /** true quando os passos vêm do acelerômetro (senão são estimados pela distância) */
+  stepSensor: boolean
 }
 
 export interface Session {
@@ -264,6 +296,40 @@ export interface HabitEntry {
   nutrition?: number
   notes?: string
   demo?: boolean
+  /** Hábitos personalizados: id do hábito → quantidade marcada no dia */
+  marks?: Record<string, number>
+}
+
+export type HabitKind = 'good' | 'bad'
+
+/** Hábito personalizável: bons dão XP, ruins tiram. */
+export interface HabitDef {
+  id: string
+  name: string
+  emoji: string
+  kind: HabitKind
+  /** 'check' = uma vez por dia; 'count' = pode marcar várias vezes (copos, doses...) */
+  mode: 'check' | 'count'
+  /** Nome da unidade para 'count' (ex.: copo) */
+  unit?: string
+  /** XP por marcação (sempre positivo; hábitos ruins subtraem) */
+  xp: number
+  /** Meta diária (hábitos bons do tipo 'count'): o XP conta até a meta */
+  target?: number
+  order: number
+  archived?: boolean
+  createdAt: number
+}
+
+/** Treino montado pelo usuário (reutilizável). */
+export interface WorkoutTemplate {
+  id: string
+  name: string
+  focus: RegionId[]
+  exercises: PlannedExercise[]
+  createdAt: number
+  updatedAt: number
+  lastUsedAt?: number
 }
 
 export interface PersonalRecord {

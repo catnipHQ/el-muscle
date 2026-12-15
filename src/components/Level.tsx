@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronRight, Flame } from 'lucide-react'
+import { ChevronRight, Flame, User } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Sheet, cx } from './ui'
-import { loadLedger, levelInfo, rankOf, RANKS, titleOf, TITLES, XP_RULES, type RankId } from '../services/xp'
+import { loadLedger, levelInfo, rankOf, RANKS, titleOf, TITLES, XP_RULES, type Attributes, type RankId } from '../services/xp'
+import { PERFECT_DAY_XP } from '../services/habits'
 import { fmtNumber } from '../lib/format'
 
 export function useLedger() {
@@ -56,7 +58,7 @@ export function PlayerCard({ name }: { name: string }) {
     <>
       <button type="button" onClick={() => setOpen(true)} className="sys-window relative w-full overflow-hidden rounded-[var(--radius-card)] text-left transition active:scale-[0.99]">
         <div className="flex items-center justify-between border-b border-xp/20 px-4 py-2">
-          <span className="sys-label text-[13px]">Status</span>
+          <span className="sys-label sys-bracket text-[13px]">Status</span>
           <RankBadge rank={rank} />
         </div>
         <div className="flex items-center gap-4 px-4 pb-4 pt-3">
@@ -86,13 +88,43 @@ export function PlayerCard({ name }: { name: string }) {
             </div>
           </div>
         </div>
+        <AttrRow attrs={ledger.attributes} />
       </button>
-      <StatusSheet open={open} onClose={() => setOpen(false)} total={ledger.total} streak={ledger.streak} />
+      <StatusSheet open={open} onClose={() => setOpen(false)} total={ledger.total} streak={ledger.streak} attrs={ledger.attributes} runKm={ledger.runKm} />
     </>
   )
 }
 
-function StatusSheet({ open, onClose, total, streak }: { open: boolean; onClose: () => void; total: number; streak: number }) {
+export const ATTR_META: { key: keyof Attributes; short: string; label: string; hint: string }[] = [
+  { key: 'str', short: 'FOR', label: 'Força', hint: '+1 a cada 40 séries e a cada 4 recordes' },
+  { key: 'agi', short: 'AGI', label: 'Agilidade', hint: '+1 a cada 3 km corridos e 60 min de cardio' },
+  { key: 'vit', short: 'VIT', label: 'Vitalidade', hint: 'Sobe com hábitos bons, cai com os ruins' },
+  { key: 'dis', short: 'DIS', label: 'Disciplina', hint: '+1 a cada 2 missões e 7 dias de sequência' },
+]
+
+function AttrRow({ attrs }: { attrs: Attributes }) {
+  return (
+    <div className="grid grid-cols-4 border-t border-xp/15 bg-bg/30">
+      {ATTR_META.map((a) => (
+        <div key={a.key} className="flex flex-col items-center py-2">
+          <span className="font-display text-[10px] font-bold tracking-[0.25em] text-arcane">{a.short}</span>
+          <span className="tabular font-display text-lg font-bold leading-none text-fg">{attrs[a.key]}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Botão de perfil (no celular o Perfil não fica na barra inferior). */
+export function ProfileButton() {
+  return (
+    <Link to="/perfil" aria-label="Perfil e ajustes" className="flex size-10 items-center justify-center rounded-lg border border-xp/30 bg-xp-soft text-xp transition hover:shadow-[0_0_14px_-4px_var(--em-xp)] lg:hidden">
+      <User className="size-5" />
+    </Link>
+  )
+}
+
+function StatusSheet({ open, onClose, total, streak, attrs, runKm }: { open: boolean; onClose: () => void; total: number; streak: number; attrs: Attributes; runKm: number }) {
   const lvl = levelInfo(total)
   const rank = rankOf(lvl.level)
   const nextTitle = TITLES.find((t) => t.from > lvl.level)
@@ -108,13 +140,32 @@ function StatusSheet({ open, onClose, total, streak }: { open: boolean; onClose:
         {fmtNumber(total, 0)} XP no total · faltam <b className="text-fg">{fmtNumber(lvl.need - lvl.into, 0)} XP</b> para o nível {lvl.level + 1}
       </p>
 
+      <h4 className="sys-label mb-2 mt-6 text-xs">Atributos</h4>
+      <ul className="sys-panel divide-y divide-line rounded-lg text-sm">
+        {ATTR_META.map((a) => (
+          <li key={a.key} className="flex items-center gap-3 px-3.5 py-2.5">
+            <span className="w-9 font-display font-bold tracking-[0.2em] text-arcane">{a.short}</span>
+            <div className="min-w-0 flex-1">
+              <p className="font-medium text-fg">{a.label}</p>
+              <p className="text-xs text-subtle">{a.hint}</p>
+            </div>
+            <span className="tabular font-display text-2xl font-bold text-fg">{attrs[a.key]}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-subtle">{fmtNumber(runKm, 1)} km percorridos com GPS.</p>
+
       <h4 className="sys-label mb-2 mt-6 text-xs">Como ganhar XP</h4>
       <ul className="sys-panel divide-y divide-line rounded-lg text-sm">
         <Row label="Concluir um treino" xp={`+${XP_RULES.workout}`} />
         <Row label="Cada série concluída" xp={`+${XP_RULES.perSet}`} />
         <Row label="Recorde pessoal" xp={`+${XP_RULES.pr}`} />
         <Row label="Cardio (por minuto)" xp={`+${XP_RULES.cardioPerMin}`} />
+        <Row label="Corrida/caminhada com GPS (por km)" xp={`+${XP_RULES.perKm}`} />
         <Row label="Missão diária cumprida" xp={`+${XP_RULES.questBonus}`} />
+        <Row label="Hábito bom" xp="+ (você define)" />
+        <Row label="Todos os hábitos bons do dia" xp={`+${PERFECT_DAY_XP}`} />
+        <Row label="Hábito ruim (refri, fast food...)" xp="− (você define)" danger />
       </ul>
 
       <h4 className="sys-label mb-2 mt-6 text-xs">Próximas recompensas</h4>
@@ -144,11 +195,11 @@ function Box({ label, value }: { label: string; value: string | number }) {
   )
 }
 
-function Row({ label, xp }: { label: string; xp: string }) {
+function Row({ label, xp, danger }: { label: string; xp: string; danger?: boolean }) {
   return (
-    <li className="flex items-center justify-between px-3.5 py-2.5">
+    <li className="flex items-center justify-between gap-3 px-3.5 py-2.5">
       <span className="text-muted">{label}</span>
-      <span className="tabular font-semibold text-xp">{xp} XP</span>
+      <span className={cx('tabular shrink-0 font-semibold', danger ? 'text-danger' : 'text-xp')}>{xp} XP</span>
     </li>
   )
 }

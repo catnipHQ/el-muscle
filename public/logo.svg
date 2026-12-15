@@ -1,13 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#5FD0FF"/>
-      <stop offset="1" stop-color="#2F6BFF"/>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#1a1240"/>
+      <stop offset="0.55" stop-color="#0a0820"/>
+      <stop offset="1" stop-color="#030309"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6FE3FF"/>
+      <stop offset="0.5" stop-color="#4B7BFF"/>
+      <stop offset="1" stop-color="#9B5CFF"/>
     </linearGradient>
+    <radialGradient id="core" cx="50%" cy="55%" r="55%">
+      <stop offset="0" stop-color="#7A5CFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#2A1A6B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.6" stop-color="#BFF1FF"/>
+      <stop offset="1" stop-color="#5FB8FF"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="10" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
   </defs>
-  <rect width="512" height="512" rx="116" fill="#050B18"/>
-  <path d="M140 352V170l116 116 116-116v182" fill="none" stroke="url(#g)" stroke-width="54" stroke-linejoin="miter" stroke-miterlimit="10"/>
-  <rect x="84" y="372" width="344" height="18" rx="9" fill="#F4F4F5"/>
-  <rect x="64" y="338" width="30" height="86" rx="10" fill="#F4F4F5"/>
-  <rect x="418" y="338" width="30" height="86" rx="10" fill="#F4F4F5"/>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <ellipse cx="256" cy="262" rx="124" ry="168" fill="url(#core)"/>
+  <ellipse cx="256" cy="262" rx="124" ry="168" fill="none" stroke="url(#ring)" stroke-width="20" filter="url(#glow)"/>
+  <g filter="url(#glow)">
+    <path d="M256 52 L316 186 L278 168 L278 410 L256 448 L234 410 L234 168 L196 186 Z" fill="url(#blade)"/>
+  </g>
 </svg>

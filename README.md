@@ -1,6 +1,14 @@
-# El Muscle — Evolua a cada repetição
+# El Rise — Suba de nível na vida real
 
-Aplicativo web progressivo (PWA) de musculação, cardio e evolução corporal, 100% em português do Brasil.
+Aplicativo web progressivo (PWA) de musculação, corrida, hábitos e evolução corporal, com um **sistema de nível estilo RPG** (XP, ranks E→S, títulos, atributos FOR/AGI/VIT/DIS e missão diária), 100% em português do Brasil.
+
+**Novidades do El Rise**
+
+- **Treino** — siga a rotina gerada, escolha o **foco do dia** (peito + bíceps, costas + tríceps, pernas…) e o sistema monta o treino, ou comece do zero. Treinos montados podem ser salvos em **Meus treinos**.
+- **Corrida** — corrida/caminhada com GPS no estilo dos apps de corrida: mapa do trajeto, distância, tempo, ritmo atual e médio, passos (acelerômetro ou estimativa), ganho de elevação e parciais por km. Mapa © OpenStreetMap.
+- **Hábitos** — lista 100% personalizável: hábitos bons dão XP (água, sono, proteína…) e hábitos ruins tiram (refrigerante, fast food, álcool…). Bônus quando todos os bons do dia são cumpridos.
+
+> Corrida no navegador: mantenha o app aberto durante a atividade (a tela fica acesa). Com a tela bloqueada, o navegador pode pausar o GPS.
 Funciona offline, instala no celular direto do navegador e guarda **todos os dados apenas no aparelho** — sem conta, sem servidor, sem anúncios, sem rastreadores e sem nenhum custo.
 
 > Este app não substitui avaliação médica ou de um profissional de educação física. Em caso de dor, lesão ou condição de saúde, procure orientação profissional.

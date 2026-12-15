@@ -1,24 +1,20 @@
 import { useSearchParams } from 'react-router-dom'
-import { Activity, Camera, CalendarDays, Dumbbell, Ruler } from 'lucide-react'
+import { Camera, CalendarDays, Dumbbell, Ruler } from 'lucide-react'
 import { PageHeader, cx } from '../../components/ui'
-import { useSettings } from '../../app/hooks'
 import { BodyTab } from './BodyTab'
 import { PhotosTab } from './PhotosTab'
 import { StrengthTab } from './StrengthTab'
 import { ConsistencyTab } from './ConsistencyTab'
-import { HabitsTab } from './HabitsTab'
 
-type Tab = 'corpo' | 'fotos' | 'forca' | 'consistencia' | 'habitos'
+type Tab = 'corpo' | 'fotos' | 'forca' | 'consistencia'
 
 export default function ProgressPage() {
   const [params, setParams] = useSearchParams()
-  const settings = useSettings()
   const tabs: { id: Tab; label: string; icon: typeof Ruler }[] = [
     { id: 'corpo', label: 'Corpo', icon: Ruler },
     { id: 'fotos', label: 'Fotos', icon: Camera },
     { id: 'forca', label: 'Força', icon: Dumbbell },
     { id: 'consistencia', label: 'Consistência', icon: CalendarDays },
-    ...(settings.habits ? [{ id: 'habitos' as Tab, label: 'Hábitos', icon: Activity }] : []),
   ]
   const raw = params.get('tab') as Tab | null
   const tab: Tab = raw && tabs.some((t) => t.id === raw) ? raw : 'corpo'
@@ -48,7 +44,6 @@ export default function ProgressPage() {
         {tab === 'fotos' && <PhotosTab />}
         {tab === 'forca' && <StrengthTab initialExercise={params.get('ex') ?? undefined} />}
         {tab === 'consistencia' && <ConsistencyTab />}
-        {tab === 'habitos' && <HabitsTab />}
       </div>
     </div>
   )

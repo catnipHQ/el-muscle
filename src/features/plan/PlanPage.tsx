@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
-import { AlertTriangle, BedDouble, CheckCircle2, ChevronRight, HeartPulse, Info, Lightbulb, Plus, RefreshCw, Sparkles, Wand2, Zap, BookOpen } from 'lucide-react'
+import { AlertTriangle, BedDouble, CheckCircle2, ChevronRight, Crosshair, HeartPulse, Info, Lightbulb, Pencil, Play, Plus, RefreshCw, Sparkles, Swords, Trash2, Wand2, Zap, BookOpen } from 'lucide-react'
 import { db } from '../../db/db'
 import type { Plan, SplitId } from '../../db/models'
 import { useActivePlan, useProfile } from '../../app/hooks'
@@ -19,7 +19,11 @@ import { weeklyTargets } from '../../engine/generator'
 import { maxWeeklySets } from '../../engine/validator'
 import { REGIONS } from '../../data/muscles'
 import { createEmptyPlan, createPlan } from '../../services/plans'
-import { startEmptySession } from '../../services/sessions'
+import { startCustomSession, startEmptySession, startSessionFromDay } from '../../services/sessions'
+import { applyWeekModifiers } from '../../engine/progression'
+import { getExercise } from '../../data/exercises'
+import type { WorkoutTemplate } from '../../db/models'
+import { ConfirmSheet } from '../../components/ui'
 import { fmtNumber } from '../../lib/format'
 import type { MuscleId } from '../../data/types'
 
@@ -28,7 +32,6 @@ const kindIcon = { strength: Zap, cardio: HeartPulse, recovery: Sparkles, rest: 
 export default function PlanPage() {
   const plan = useActivePlan()
   const profile = useProfile()
-  const nav = useNavigate()
   const [why, setWhy] = useState(false)
   const [regen, setRegen] = useState(false)
   const [glossary, setGlossary] = useState(false)
@@ -64,22 +67,34 @@ export default function PlanPage() {
   return (
     <div>
       <PageHeader
-        title="Treinos"
-        subtitle={
-          <>
-            {plan.splitLabel} · semana {cyc.week} de {cyc.totalWeeks}
-            {cyc.isDeload && ' (deload)'}
-          </>
-        }
+        title="Treino"
+        subtitle="Siga a rotina, escolha o foco do dia ou monte o seu."
         action={
-          <Button variant="secondary" size="sm" onClick={() => setRegen(true)} icon={<RefreshCw className="size-4" />}>
-            Nova rotina
-          </Button>
+          <Link to="/exercicios" className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-surface-2/80 px-3 text-sm text-fg hover:border-xp/40">
+            <BookOpen className="size-4" /> Exercícios
+          </Link>
         }
       />
 
-      <div className="mb-5 grid gap-3 sm:grid-cols-3">
-        <button type="button" onClick={() => setWhy(true)} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-left transition hover:border-subtle">
+      <TodayChoice plan={plan} />
+      <MyWorkouts />
+
+      <SectionTitle
+        action={
+          <Button variant="ghost" size="sm" onClick={() => setRegen(true)} icon={<RefreshCw className="size-4" />}>
+            Nova rotina
+          </Button>
+        }
+      >
+        Rotina semanal
+      </SectionTitle>
+      <p className="-mt-1 mb-3 text-xs text-subtle">
+        {plan.splitLabel} · semana {cyc.week} de {cyc.totalWeeks}
+        {cyc.isDeload && ' (deload)'}
+      </p>
+
+      <div className="mb-5 grid gap-3 sm:grid-cols-2">
+        <button type="button" onClick={() => setWhy(true)} className="sys-panel flex items-center gap-3 rounded-[var(--radius-card)] p-4 text-left transition hover:border-xp/40">
           <Lightbulb className="size-5 shrink-0 text-accent" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold">Por que esta rotina?</p>
@@ -87,25 +102,11 @@ export default function PlanPage() {
           </div>
           {warnings.length > 0 ? <Badge tone="warning">{warnings.length}</Badge> : <CheckCircle2 className="size-4 text-success" />}
         </button>
-        <button
-          type="button"
-          onClick={async () => {
-            await startEmptySession()
-            nav('/treino-ativo')
-          }}
-          className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-left transition hover:border-subtle"
-        >
-          <Plus className="size-5 shrink-0 text-accent" />
-          <div className="min-w-0">
-            <p className="text-sm font-semibold">Treino livre</p>
-            <p className="truncate text-xs text-muted">Comece do zero e adicione exercícios</p>
-          </div>
-        </button>
-        <Link to="/cardio" className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 transition hover:border-subtle">
+        <Link to="/cardio" className="sys-panel flex items-center gap-3 rounded-[var(--radius-card)] p-4 transition hover:border-xp/40">
           <HeartPulse className="size-5 shrink-0 text-accent" />
           <div className="min-w-0">
-            <p className="text-sm font-semibold">Cardio</p>
-            <p className="truncate text-xs text-muted">Cronômetro, intervalos e registros</p>
+            <p className="text-sm font-semibold">Cardio na academia</p>
+            <p className="truncate text-xs text-muted">Esteira, bike, intervalos e registros manuais</p>
           </div>
         </Link>
       </div>
@@ -119,7 +120,6 @@ export default function PlanPage() {
         </div>
       )}
 
-      <SectionTitle>Semana</SectionTitle>
       <div className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
         {plan.days.map((d) => {
           const Icon = kindIcon[d.kind]
@@ -131,9 +131,9 @@ export default function PlanPage() {
               key={d.weekday}
               to={`/treinos/dia/${d.weekday}`}
               className={cx(
-                'group flex gap-3.5 rounded-2xl border bg-surface p-4 transition hover:border-subtle',
-                isToday ? 'border-accent/60' : 'border-line',
-                d.kind === 'rest' && 'bg-transparent',
+                'sys-panel group flex gap-3.5 rounded-[var(--radius-card)] p-4 transition hover:border-xp/40',
+                isToday && 'border-accent/70 shadow-[0_0_20px_-10px_var(--em-accent)]',
+                d.kind === 'rest' && 'opacity-70',
               )}
             >
               <div className="flex w-11 shrink-0 flex-col items-center">
@@ -181,7 +181,7 @@ export default function PlanPage() {
         })}
       </div>
 
-      <button type="button" onClick={() => setGlossary(true)} className="mt-6 flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-left transition hover:border-subtle">
+      <button type="button" onClick={() => setGlossary(true)} className="sys-panel mt-6 flex w-full items-center gap-3 rounded-[var(--radius-card)] p-4 text-left transition hover:border-xp/40">
         <BookOpen className="size-5 shrink-0 text-accent" />
         <div className="flex-1">
           <p className="text-sm font-semibold">Como progredir</p>
@@ -359,3 +359,118 @@ function RegenerateSheet({ open, onClose, plan }: { open: boolean; onClose: () =
   )
 }
 
+
+// ---------------------------------------------------------------- Treino de hoje: 3 caminhos
+function TodayChoice({ plan }: { plan: Plan }) {
+  const nav = useNavigate()
+  const [busy, setBusy] = useState<string | null>(null)
+  const wd = weekdayOf()
+  const day = applyWeekModifiers(plan.days[wd], plan)
+  const hasPlan = day.kind === 'strength' && day.exercises.length > 0
+  const go = async (key: string, fn: () => Promise<unknown>) => {
+    setBusy(key)
+    await fn()
+    nav('/treino-ativo')
+  }
+  const tile = 'sys-panel group relative flex flex-col gap-2 overflow-hidden rounded-[var(--radius-card)] p-4 text-left transition hover:border-xp/50 active:scale-[0.99]'
+  return (
+    <section className="mb-6">
+      <p className="sys-label sys-bracket mb-3 text-[13px]">Escolha o treino de hoje</p>
+      <div className="grid gap-2.5 sm:grid-cols-3">
+        <button type="button" disabled={!hasPlan || !!busy} onClick={() => go('plan', () => startSessionFromDay(plan, wd))} className={cx(tile, hasPlan ? 'sys-window' : 'opacity-60')}>
+          <span className="flex size-10 items-center justify-center rounded-md border border-xp/50 bg-xp-soft text-xp shadow-[0_0_14px_-4px_var(--em-xp)]">
+            <Swords className="size-5" />
+          </span>
+          <span className="font-display text-[1.25rem] font-bold uppercase leading-none tracking-[0.06em]">Da rotina</span>
+          <span className="text-xs text-muted">{hasPlan ? `Hoje: ${day.title} · ${day.exercises.length} exercícios` : 'Hoje não tem musculação na rotina'}</span>
+          {hasPlan && <Play className="absolute right-3 top-3 size-4 fill-current text-xp" />}
+        </button>
+        <Link to="/treinos/montar" className={tile}>
+          <span className="flex size-10 items-center justify-center rounded-md border border-arcane/50 bg-arcane-soft text-arcane shadow-[0_0_14px_-4px_var(--em-arcane)]">
+            <Crosshair className="size-5" />
+          </span>
+          <span className="font-display text-[1.25rem] font-bold uppercase leading-none tracking-[0.06em]">Por foco</span>
+          <span className="text-xs text-muted">Escolha: peito e bíceps, costas e tríceps, pernas…</span>
+          <ChevronRight className="absolute right-3 top-3 size-4 text-subtle" />
+        </Link>
+        <button type="button" disabled={!!busy} onClick={() => go('empty', () => startEmptySession())} className={tile}>
+          <span className="flex size-10 items-center justify-center rounded-md border border-line bg-surface-3 text-fg">
+            <Plus className="size-5" />
+          </span>
+          <span className="font-display text-[1.25rem] font-bold uppercase leading-none tracking-[0.06em]">Do zero</span>
+          <span className="text-xs text-muted">Comece vazio e adicione exercícios durante o treino</span>
+        </button>
+      </div>
+    </section>
+  )
+}
+
+function MyWorkouts() {
+  const nav = useNavigate()
+  const list = useLiveQuery(async () => (await db.workoutTemplates.toArray()).sort((a, b) => (b.lastUsedAt ?? b.updatedAt) - (a.lastUsedAt ?? a.updatedAt)), [])
+  const [del, setDel] = useState<WorkoutTemplate | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
+  if (!list) return null
+  return (
+    <section className="mb-8">
+      <SectionTitle
+        action={
+          <Link to="/treinos/montar" className="inline-flex items-center gap-1 text-sm text-accent">
+            <Plus className="size-4" /> Novo
+          </Link>
+        }
+      >
+        Meus treinos
+      </SectionTitle>
+      {list.length === 0 ? (
+        <p className="rounded-[var(--radius-card)] border border-dashed border-line px-5 py-5 text-center text-sm text-muted">
+          Monte um treino “Por foco” e toque em <b className="text-fg">Salvar</b> para ele aparecer aqui.
+        </p>
+      ) : (
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {list.map((t) => {
+            const sets = t.exercises.reduce((a, e) => a + e.sets, 0)
+            return (
+              <li key={t.id} className="sys-panel flex items-center gap-2 rounded-[var(--radius-card)] p-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-display text-[1.1rem] font-bold uppercase tracking-[0.05em]">{t.name}</p>
+                  <p className="truncate text-xs text-subtle">
+                    {t.exercises.length} exerc. · {sets} séries · {t.exercises.slice(0, 2).map((e) => getExercise(e.exerciseId)?.namePt).filter(Boolean).join(', ')}
+                  </p>
+                </div>
+                <IconButtonLink to={`/treinos/montar/${t.id}`} label="Editar">
+                  <Pencil className="size-4" />
+                </IconButtonLink>
+                <button type="button" aria-label="Excluir" onClick={() => setDel(t)} className="flex size-9 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-danger">
+                  <Trash2 className="size-4" />
+                </button>
+                <Button
+                  size="sm"
+                  loading={busy === t.id}
+                  icon={<Play className="size-4 fill-current" />}
+                  onClick={async () => {
+                    setBusy(t.id)
+                    await db.workoutTemplates.update(t.id, { lastUsedAt: Date.now() })
+                    await startCustomSession(t.name, t.exercises)
+                    nav('/treino-ativo')
+                  }}
+                >
+                  Treinar
+                </Button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      <ConfirmSheet open={!!del} onClose={() => setDel(null)} onConfirm={() => del && db.workoutTemplates.delete(del.id)} title="Excluir treino?" message={<>“{del?.name}” será removido de Meus treinos. Seu histórico continua salvo.</>} confirmLabel="Excluir" danger />
+    </section>
+  )
+}
+
+function IconButtonLink({ to, label, children }: { to: string; label: string; children: React.ReactNode }) {
+  return (
+    <Link to={to} aria-label={label} title={label} className="flex size-9 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg">
+      {children}
+    </Link>
+  )
+}
