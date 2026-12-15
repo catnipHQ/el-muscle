@@ -3,6 +3,7 @@ import { chestShouldersTriceps } from './chestShouldersTriceps'
 import { backBicepsForearms } from './backBicepsForearms'
 import { legs } from './legs'
 import { coreCardioMobility } from './coreCardioMobility'
+import { EQUIPMENT, MUSCLES } from '../muscles'
 
 /** Biblioteca embutida (funciona offline: os textos fazem parte do bundle). */
 export const BUILTIN_EXERCISES: Exercise[] = [
@@ -53,18 +54,45 @@ export function worksMuscle(ex: Exercise, m: MuscleId, includeSecondary = false)
   return ex.primary.includes(m) || (includeSecondary && ex.secondary.includes(m))
 }
 
+/** Unidade das "repetições" de exercícios por tempo: cardio é registrado em minutos, isometria em segundos. */
+export function timeUnit(ex: Exercise | undefined): 'min' | 's' | null {
+  if (!ex || ex.loadType !== 'time') return null
+  return ex.type === 'cardio' ? 'min' : 's'
+}
+
+/** Minúsculas, sem acentos e sem pontuação ("Rosca-direta" → "rosca direta"). */
 const normalize = (s: string) =>
   s
     .toLowerCase()
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
 
+const searchIndex = new WeakMap<Exercise, { name: string; extra: string }>()
+function indexOf(e: Exercise) {
+  let idx = searchIndex.get(e)
+  if (!idx) {
+    idx = {
+      name: ` ${normalize(`${e.namePt} ${e.nameEn} ${e.id}`)}`,
+      extra: normalize([...e.primary, ...e.secondary].map((m) => MUSCLES[m]?.label ?? '').concat(e.equipment.map((q) => EQUIPMENT[q]?.label ?? '')).join(' ')),
+    }
+    searchIndex.set(e, idx)
+  }
+  return idx
+}
+
+/** Busca por nome (pt/en), músculo ou equipamento. Resultados pelo nome vêm primeiro. */
 export function searchExercises(list: Exercise[], query: string): Exercise[] {
-  const q = normalize(query.trim())
+  const q = normalize(query)
   if (!q) return list
-  const terms = q.split(/\s+/)
-  return list.filter((e) => {
-    const hay = normalize(`${e.namePt} ${e.nameEn} ${e.id}`)
-    return terms.every((t) => hay.includes(t))
-  })
+  const terms = q.split(' ')
+  const hits: { e: Exercise; score: number }[] = []
+  for (const e of list) {
+    const { name, extra } = indexOf(e)
+    if (!terms.every((t) => name.includes(t) || extra.includes(t))) continue
+    const score = name.startsWith(` ${q}`) ? 0 : terms.every((t) => name.includes(` ${t}`)) ? 1 : terms.every((t) => name.includes(t)) ? 2 : 3
+    hits.push({ e, score })
+  }
+  return hits.sort((a, b) => a.score - b.score).map((h) => h.e)
 }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Search, Star } from 'lucide-react'
+import { Search, Star, X } from 'lucide-react'
 import { allExercises, hasEquipment, isContraindicated, searchExercises } from '../data/exercises'
 import { MUSCLE_REGION, REGIONS } from '../data/muscles'
 import type { Exercise, RegionId } from '../data/types'
@@ -35,8 +35,10 @@ export function ExercisePicker({
     return searchExercises(l, q)
   }, [q, region, onlyCompatible, profile, settings, exclude])
 
-  const Row = ({ e }: { e: Exercise }) => (
+  // Função de render (e não componente) para as linhas não serem recriadas a cada tecla
+  const row = (e: Exercise) => (
     <button
+      key={e.id}
       type="button"
       onClick={() => {
         onPick(e)
@@ -58,7 +60,25 @@ export function ExercisePicker({
       <div className="sticky top-0 z-10 -mx-5 space-y-3 bg-surface px-5 pb-3">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-subtle" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar exercício" className="pl-10" autoFocus aria-label="Buscar exercício" />
+          <Input
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+            placeholder="Nome, músculo ou equipamento"
+            className="pl-10 pr-10 [&::-webkit-search-cancel-button]:hidden"
+            autoFocus={!matchMedia('(pointer: coarse)').matches}
+            aria-label="Buscar exercício"
+          />
+          {q && (
+            <button type="button" aria-label="Limpar busca" onClick={() => setQ('')} className="absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-subtle">
+              <X className="size-4" />
+            </button>
+          )}
         </div>
         <div className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5">
           <Chip selected={region === 'all'} onClick={() => setRegion('all')}>
@@ -81,16 +101,12 @@ export function ExercisePicker({
       {suggestions && suggestions.length > 0 && !q && region === 'all' && (
         <div className="mb-3">
           <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-accent">Sugestões</p>
-          {suggestions.map((e) => (
-            <Row key={e.id} e={e} />
-          ))}
+          {suggestions.map(row)}
           <p className="mb-1 mt-4 text-xs font-semibold uppercase tracking-wider text-subtle">Todos</p>
         </div>
       )}
       <div className={cx('space-y-0.5')}>
-        {list.map((e) => (
-          <Row key={e.id} e={e} />
-        ))}
+        {list.map(row)}
         {list.length === 0 && <p className="py-10 text-center text-sm text-muted">Nenhum exercício encontrado.</p>}
       </div>
     </Sheet>

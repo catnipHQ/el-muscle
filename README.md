@@ -7,6 +7,7 @@ Aplicativo web progressivo (PWA) de musculação, corrida, hábitos e evolução
 - **Treino** — siga a rotina gerada, escolha o **foco do dia** (peito + bíceps, costas + tríceps, pernas…) e o sistema monta o treino, ou comece do zero. Treinos montados podem ser salvos em **Meus treinos**.
 - **Corrida** — corrida/caminhada com GPS no estilo dos apps de corrida: mapa do trajeto, distância, tempo, ritmo atual e médio, passos (acelerômetro ou estimativa), ganho de elevação e parciais por km. Mapa © OpenStreetMap.
 - **Hábitos** — lista 100% personalizável: hábitos bons dão XP (água, sono, proteína…) e hábitos ruins tiram (refrigerante, fast food, álcool…). Bônus quando todos os bons do dia são cumpridos.
+- **Dias que já passaram** — no calendário, toque em qualquer dia (ontem, por exemplo) para registrar ou corrigir o treino com séries, carga, repetições e duração, editar ou apagar o cardio. O resumo do treino também tem "Corrigir séries ou duração".
 
 > Corrida no navegador: mantenha o app aberto durante a atividade (a tela fica acesa). Com a tela bloqueada, o navegador pode pausar o GPS.
 Funciona offline, instala no celular direto do navegador e guarda **todos os dados apenas no aparelho** — sem conta, sem servidor, sem anúncios, sem rastreadores e sem nenhum custo.

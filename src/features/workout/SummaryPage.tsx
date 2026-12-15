@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Award, CalendarCheck, Clock, Dumbbell, Flame, Home, Trophy, Layers } from 'lucide-react'
+import { Award, CalendarCheck, Clock, Dumbbell, Flame, Home, Pencil, Trophy, Layers } from 'lucide-react'
 import { db } from '../../db/db'
 import type { MuscleId } from '../../data/types'
-import { getExercise } from '../../data/exercises'
+import { getExercise, timeUnit } from '../../data/exercises'
 import { MUSCLES } from '../../data/muscles'
 import { Button, Card, Spinner, Stat } from '../../components/ui'
 import { MuscleMap } from '../../components/MuscleMap'
@@ -51,7 +51,7 @@ export default function SummaryPage() {
       }
       rows.push({
         name: ex?.namePt ?? se.exerciseId,
-        sets: done.map((st) => (ex?.loadType === 'weight' ? `${fmtNumber(st.weightKg)}×${st.reps}` : ex?.loadType === 'time' ? `${st.reps}s` : `${st.reps}`)).join(' · '),
+        sets: done.map((st) => (ex?.loadType === 'weight' ? `${fmtNumber(st.weightKg)}×${st.reps}` : ex?.loadType === 'time' ? `${st.reps} ${timeUnit(ex)}` : `${st.reps}`)).join(' · '),
         pr: done.some((st) => st.pr),
       })
     }
@@ -213,6 +213,9 @@ export default function SummaryPage() {
           Ver evolução
         </Button>
       </div>
+      <Button variant="ghost" block className="mt-2 text-muted" icon={<Pencil className="size-4" />} onClick={() => nav(`/editar-treino/${s.id}`)}>
+        Corrigir séries ou duração
+      </Button>
     </div>
   )
 }

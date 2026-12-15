@@ -330,18 +330,24 @@ export function Sheet({
   size?: 'md' | 'lg' | 'full'
 }) {
   const panel = useRef<HTMLDivElement>(null)
+  // onClose costuma ser uma função nova a cada render: guardada em ref para o efeito
+  // abaixo rodar só ao abrir/fechar. Antes ele rodava de novo a cada render do pai e
+  // devolvia o foco ao painel, fechando o teclado de quem digitava num campo do sheet.
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current()
     document.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    panel.current?.focus()
+    // Não rouba o foco de um campo com autoFocus dentro do sheet
+    if (!panel.current?.contains(document.activeElement)) panel.current?.focus()
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = prev
     }
-  }, [open, onClose])
+  }, [open])
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">

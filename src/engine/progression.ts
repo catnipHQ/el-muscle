@@ -81,7 +81,7 @@ export function suggestNext(
   const extra = { stagnation, fatigue }
 
   if (ex.loadType === 'time') {
-    if (allTop) return { kind: 'increase_time', weightKg: topWeight, reps: target.repMax + 5, title: '+5 segundos', reason: 'Você sustentou o tempo máximo em todas as séries.', ...extra }
+    if (allTop) return { kind: 'increase_time', weightKg: topWeight, reps: target.repMax + 5, title: ex.type === 'cardio' ? '+5 minutos' : '+5 segundos', reason: 'Você sustentou o tempo máximo em todas as séries.', ...extra }
     return { kind: 'maintain', weightKg: topWeight, reps: Math.min(target.repMax, minReps + 5), title: 'Mantenha', reason: 'Busque completar o tempo-alvo em todas as séries.', ...extra }
   }
 

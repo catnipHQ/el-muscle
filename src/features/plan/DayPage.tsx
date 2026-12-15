@@ -10,7 +10,7 @@ import { MuscleMap } from '../../components/MuscleMap'
 import { ExerciseThumb } from '../../components/ExerciseMedia'
 import { ExercisePicker } from '../../components/ExercisePicker'
 import { WEEKDAYS } from '../../lib/dates'
-import { getExercise } from '../../data/exercises'
+import { getExercise, timeUnit } from '../../data/exercises'
 import { CARDIO, CARDIO_KINDS, INTENSITY_LABEL } from '../../data/cardio'
 import { substitutes } from '../../engine/generator'
 import { validatePlan } from '../../engine/validator'
@@ -153,7 +153,7 @@ export default function DayPage() {
                             </div>
                             <p className="tabular mt-0.5 text-sm text-muted">
                               {pe.sets} × {pe.repMin === pe.repMax ? pe.repMin : `${pe.repMin}–${pe.repMax}`}
-                              {ex.loadType === 'time' ? ' s' : ''} · descanso {fmtDuration(pe.restSec)}
+                              {ex.loadType === 'time' ? ` ${timeUnit(ex)}` : ''} · descanso {fmtDuration(pe.restSec)}
                               {settings.showRir && ex.type !== 'mobility' && ` · RIR ${pe.rir}`}
                             </p>
                             {pe.role === 'main' && <span className="mt-1 inline-block text-[11px] font-semibold uppercase tracking-wider text-accent">Principal</span>}
@@ -379,7 +379,8 @@ function RenameSheet({ open, value, onClose, onSave }: { open: boolean; value: s
 function EditExerciseSheet({ pe, onClose, onSave, onDelete }: { pe: PlannedExercise; onClose: () => void; onSave: (p: PlannedExercise) => void; onDelete: () => void }) {
   const ex = getExercise(pe.exerciseId)!
   const [d, setD] = useState(pe)
-  const unit = ex.loadType === 'time' ? 's' : 'reps'
+  const unit = timeUnit(ex) ?? 'reps'
+  const step = unit === 's' ? 5 : 1
   return (
     <Sheet
       open
@@ -414,10 +415,10 @@ function EditExerciseSheet({ pe, onClose, onSave, onDelete }: { pe: PlannedExerc
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label={`Mínimo (${unit})`}>
-            <Stepper value={d.repMin} onChange={(v) => setD({ ...d, repMin: v })} min={1} max={300} label="Mínimo" step={ex.loadType === 'time' ? 5 : 1} />
+            <Stepper value={d.repMin} onChange={(v) => setD({ ...d, repMin: v })} min={1} max={300} label="Mínimo" step={step} />
           </Field>
           <Field label={`Máximo (${unit})`}>
-            <Stepper value={d.repMax} onChange={(v) => setD({ ...d, repMax: v })} min={1} max={300} label="Máximo" step={ex.loadType === 'time' ? 5 : 1} />
+            <Stepper value={d.repMax} onChange={(v) => setD({ ...d, repMax: v })} min={1} max={300} label="Máximo" step={step} />
           </Field>
         </div>
         <Field label="Descanso entre séries" hint={fmtDuration(d.restSec)}>

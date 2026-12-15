@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { AlertTriangle, Dumbbell, Trophy } from 'lucide-react'
 import { db } from '../../db/db'
 import type { MuscleId } from '../../data/types'
-import { getExercise } from '../../data/exercises'
+import { getExercise, timeUnit } from '../../data/exercises'
 import { MUSCLES } from '../../data/muscles'
 import { useActivePlan } from '../../app/hooks'
 import { BarChart, HBars, LineChart, type Point } from '../../components/Charts'
@@ -119,7 +119,7 @@ export function StrengthTab({ initialExercise }: { initialExercise?: string }) {
           )}
           <div className="mt-4">
             {points.length >= 2 ? (
-              <LineChart data={points} unit={effMetric === 'reps' ? (ex?.loadType === 'time' ? ' s' : ' reps') : ' kg'} formatX={(x) => formatDateBR(isoDate(new Date(x)), { day: '2-digit', month: '2-digit' })} ariaLabel={`Evolução de ${ex?.namePt}`} />
+              <LineChart data={points} unit={effMetric === 'reps' ? (ex?.loadType === 'time' ? ` ${timeUnit(ex)}` : ' reps') : ' kg'} formatX={(x) => formatDateBR(isoDate(new Date(x)), { day: '2-digit', month: '2-digit' })} ariaLabel={`Evolução de ${ex?.namePt}`} />
             ) : (
               <p className="py-8 text-center text-sm text-muted">Registre este exercício em mais sessões para ver o gráfico.</p>
             )}

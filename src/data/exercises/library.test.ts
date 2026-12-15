@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync, existsSync } from 'node:fs'
-import { BUILTIN_EXERCISES, getExercise } from './index'
+import { BUILTIN_EXERCISES, allExercises, getExercise, searchExercises, timeUnit } from './index'
 import { MUSCLES } from '../muscles'
 
 describe('biblioteca de exercícios', () => {
@@ -46,5 +46,21 @@ describe('biblioteca de exercícios', () => {
     for (const e of BUILTIN_EXERCISES) {
       if (e.media?.freeExerciseDbId) expect(ids.has(e.media.freeExerciseDbId), e.id).toBe(true)
     }
+  })
+})
+
+describe('busca e unidade de tempo', () => {
+  it('encontra por nome sem acento, por músculo e por equipamento', () => {
+    const all = allExercises()
+    expect(searchExercises(all, 'esteira').map((e) => e.id)).toContain('esteira')
+    expect(searchExercises(all, 'triceps').length).toBeGreaterThan(0)
+    expect(searchExercises(all, 'halteres').length).toBeGreaterThan(0)
+    // Resultado pelo nome vem antes dos que só batem pelo músculo
+    expect(searchExercises(all, 'supino')[0].namePt.toLowerCase()).toMatch(/^supino/)
+  })
+  it('cardio é em minutos e isometria em segundos', () => {
+    expect(timeUnit(getExercise('esteira'))).toBe('min')
+    expect(timeUnit(allExercises().find((e) => e.loadType === 'time' && e.type !== 'cardio'))).toBe('s')
+    expect(timeUnit(allExercises().find((e) => e.loadType === 'weight'))).toBeNull()
   })
 })

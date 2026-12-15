@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, ChevronLeft, ChevronRight, Dumbbell, Flame, HeartPulse, Play, Plus, Timer, Trash2, X } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Dumbbell, Flame, HeartPulse, ListChecks, Pencil, Play, Plus, Timer, Trash2, X } from 'lucide-react'
 import { db } from '../../db/db'
-import type { Plan, Weekday } from '../../db/models'
+import type { CardioEntry, Plan, Weekday } from '../../db/models'
 import type { CardioIntensity, CardioKind } from '../../data/types'
 import { Button, Card, Field, IconButton, Input, Segmented, Select, Sheet, Stepper, cx } from '../../components/ui'
 import { useToast } from '../../app/toast'
@@ -198,6 +198,7 @@ function DaySheet({ iso, onClose, plan, ledger }: { iso: string | null; onClose:
   const profile = useProfile()
   const [busy, setBusy] = useState(false)
   const [adding, setAdding] = useState(false)
+  const [editCardio, setEditCardio] = useState<CardioEntry | null>(null)
   const [type, setType] = useState<LogType>('strength')
   const [title, setTitle] = useState('')
   const [kind, setKind] = useState<CardioKind>('walk')
@@ -211,6 +212,7 @@ function DaySheet({ iso, onClose, plan, ledger }: { iso: string | null; onClose:
   useEffect(() => {
     if (!iso) return
     setAdding(false)
+    setEditCardio(null)
     const p = plan.days[weekdayOf(parseIso(iso))]
     const isCardio = p.kind !== 'strength' && p.cardio.length > 0
     setType(isCardio ? 'cardio' : 'strength')
@@ -235,7 +237,9 @@ function DaySheet({ iso, onClose, plan, ledger }: { iso: string | null; onClose:
   const save = async () => {
     setBusy(true)
     const before = levelInfo((await loadLedger()).total)
-    if (type === 'strength') {
+    if (editCardio) {
+      await db.cardio.update(editCardio.id, { kind, intensity, minutes, kcalEstimate: cardioKcal(kind, intensity, profile?.weightKg ?? 75, minutes) })
+    } else if (type === 'strength') {
       await markDayTrained(iso, title.trim() || 'Musculação', wd, plan.id)
     } else {
       await logCardio({
@@ -251,8 +255,10 @@ function DaySheet({ iso, onClose, plan, ledger }: { iso: string | null; onClose:
     const after = levelInfo(afterLedger.total)
     setBusy(false)
     setAdding(false)
-    const what = type === 'strength' ? 'Treino registrado' : 'Cardio registrado'
-    if (settings.gamification) toast(after.level > before.level ? `Subiu para o nível ${after.level}!` : `${what} · +${afterLedger.total - before.total} XP`, 'success')
+    const what = editCardio ? 'Cardio atualizado' : type === 'strength' ? 'Treino registrado' : 'Cardio registrado'
+    setEditCardio(null)
+    const gained = afterLedger.total - before.total
+    if (settings.gamification && gained !== 0) toast(after.level > before.level ? `Subiu para o nível ${after.level}!` : `${what} · ${gained > 0 ? '+' : ''}${gained} XP`, 'success')
     else toast(what, 'success')
   }
 
@@ -277,12 +283,13 @@ function DaySheet({ iso, onClose, plan, ledger }: { iso: string | null; onClose:
               <Dumbbell className="size-4 shrink-0 text-accent" />
               <span className="min-w-0 flex-1 truncate">{s.title}</span>
               <span className="shrink-0 text-xs text-subtle">{s.quick ? 'registrado' : `${s.exercises.reduce((n, e) => n + e.sets.filter((x) => x.done).length, 0)} séries`}</span>
-              {s.quick ? (
+              <IconButton label={`Editar ${s.title}`} onClick={() => nav(`/editar-treino/${s.id}`)} className="size-8 text-subtle hover:text-fg">
+                <Pencil className="size-4" />
+              </IconButton>
+              {s.quick && (
                 <IconButton label={`Remover ${s.title}`} onClick={() => remove('session', s.id)} className="size-8 text-subtle hover:text-danger">
                   <Trash2 className="size-4" />
                 </IconButton>
-              ) : (
-                <span className="w-2" />
               )}
             </li>
           ))}
@@ -294,9 +301,25 @@ function DaySheet({ iso, onClose, plan, ledger }: { iso: string | null; onClose:
                 {c.minutes} min{c.distanceKm ? ` · ${c.distanceKm.toFixed(1).replace('.', ',')} km` : ''}
               </span>
               {!c.gps && !c.sessionId ? (
-                <IconButton label={`Remover ${CARDIO[c.kind].label}`} onClick={() => remove('cardio', c.id)} className="size-8 text-subtle hover:text-danger">
-                  <Trash2 className="size-4" />
-                </IconButton>
+                <>
+                  <IconButton
+                    label={`Editar ${CARDIO[c.kind].label}`}
+                    onClick={() => {
+                      setEditCardio(c)
+                      setType('cardio')
+                      setKind(c.kind)
+                      setMinutes(c.minutes)
+                      setIntensity(c.intensity)
+                      setAdding(true)
+                    }}
+                    className="size-8 text-subtle hover:text-fg"
+                  >
+                    <Pencil className="size-4" />
+                  </IconButton>
+                  <IconButton label={`Remover ${CARDIO[c.kind].label}`} onClick={() => remove('cardio', c.id)} className="size-8 text-subtle hover:text-danger">
+                    <Trash2 className="size-4" />
+                  </IconButton>
+                </>
               ) : (
                 <span className="w-2" />
               )}
@@ -309,15 +332,24 @@ function DaySheet({ iso, onClose, plan, ledger }: { iso: string | null; onClose:
         <p className="mt-5 text-center text-sm text-subtle">Esse dia ainda não chegou.</p>
       ) : showForm ? (
         <div className="mt-5 space-y-4 rounded-2xl border border-line p-3.5">
-          <p className="sys-label text-[13px]">{done ? 'Adicionar atividade' : 'Registrar o que você fez'}</p>
-          <Segmented<LogType>
-            value={type}
-            onChange={setType}
-            options={[
-              { value: 'strength', label: 'Musculação' },
-              { value: 'cardio', label: 'Cardio' },
-            ]}
-          />
+          <div className="flex items-center justify-between gap-2">
+            <p className="sys-label text-[13px]">{editCardio ? 'Editar cardio' : done ? 'Adicionar atividade' : 'Registrar o que você fez'}</p>
+            {(editCardio || (done && adding)) && (
+              <button type="button" onClick={() => (setEditCardio(null), setAdding(false))} className="text-xs font-medium text-muted">
+                Cancelar
+              </button>
+            )}
+          </div>
+          {!editCardio && (
+            <Segmented<LogType>
+              value={type}
+              onChange={setType}
+              options={[
+                { value: 'strength', label: 'Musculação' },
+                { value: 'cardio', label: 'Cardio' },
+              ]}
+            />
+          )}
           {type === 'strength' ? (
             <Field label="Treino" hint="Ex.: Peito e tríceps, Pernas, Full body">
               <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Musculação" maxLength={60} />
@@ -335,7 +367,7 @@ function DaySheet({ iso, onClose, plan, ledger }: { iso: string | null; onClose:
               </Field>
               <div>
                 <span className="mb-1.5 block text-sm font-medium text-fg">Duração</span>
-                <Stepper value={minutes} onChange={setMinutes} step={5} min={1} max={600} decimals={0} suffix="min" label="minutos" />
+                <Stepper value={minutes} onChange={setMinutes} step={1} min={1} max={600} decimals={0} suffix="min" label="minutos" />
               </div>
               <div className="pt-2">
                 <span className="mb-1.5 block text-sm font-medium text-fg">Intensidade</span>
@@ -346,7 +378,12 @@ function DaySheet({ iso, onClose, plan, ledger }: { iso: string | null; onClose:
           <Button size="lg" className="w-full" loading={busy} icon={<Check className="size-5" strokeWidth={3} />} onClick={save}>
             Salvar
           </Button>
-          {iso === today && (
+          {iso < today && type === 'strength' && !editCardio && (
+            <Button variant="secondary" className="w-full" icon={<ListChecks className="size-4" />} onClick={() => nav(`/editar-treino/novo?data=${iso}${planned.kind === 'strength' ? '&plano=1' : ''}`)}>
+              Registrar séries, carga e reps
+            </Button>
+          )}
+          {iso === today && !editCardio && (
             <div className="grid grid-cols-2 gap-2">
               {planned.kind === 'strength' && (
                 <Button

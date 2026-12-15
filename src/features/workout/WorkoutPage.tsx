@@ -27,7 +27,7 @@ import {
 } from 'lucide-react'
 import { db } from '../../db/db'
 import type { Session, SessionExercise, SetLog } from '../../db/models'
-import { getExercise } from '../../data/exercises'
+import { getExercise, timeUnit } from '../../data/exercises'
 import { CARDIO, cardioKcal } from '../../data/cardio'
 import { useNow, useProfile, useSettings } from '../../app/hooks'
 import { useToast } from '../../app/toast'
@@ -263,6 +263,9 @@ function ActiveWorkout({ initial }: { initial: Session }) {
   }
 
   const isTime = ex?.loadType === 'time'
+  // Cardio (esteira, bike…) é registrado em minutos; isometria (prancha) em segundos
+  const isMin = timeUnit(ex) === 'min'
+  const unit = isTime ? (isMin ? 'min' : 's') : 'reps'
   const isWeight = ex?.loadType === 'weight'
   const nextEx = s.exercises.find((z, i) => i > s.currentIndex && !z.skipped)
   const nextExData = nextEx ? getExercise(nextEx.exerciseId) : undefined
@@ -318,7 +321,7 @@ function ActiveWorkout({ initial }: { initial: Session }) {
                   <h1 className="font-display text-[1.9rem] font-bold uppercase leading-[0.95] tracking-wide">{ex.namePt}</h1>
                 </button>
                 <p className="tabular mt-1.5 text-sm text-muted">
-                  {se.sets.length} séries · {se.repMin}–{se.repMax} {isTime ? 's' : 'reps'}
+                  {se.sets.length} séries · {se.repMin}–{se.repMax} {unit}
                   {settings.showRir && ` · RIR ${se.rir}`} · descanso {fmtDuration(se.restSec)}
                 </p>
               </div>
@@ -341,7 +344,7 @@ function ActiveWorkout({ initial }: { initial: Session }) {
                 <div className="min-w-0">
                   <p className="text-[11px] uppercase tracking-wider text-subtle">Treino anterior</p>
                   <p className="tabular truncate text-sm">
-                    {hist[0] ? hist[0].sets.map((x) => (isWeight ? `${fmtNumber(x.weightKg)}×${x.reps}` : `${x.reps}`)).join(' · ') : 'Primeira vez'}
+                    {hist[0] ? hist[0].sets.map((x) => (isWeight ? `${fmtNumber(x.weightKg)}×${x.reps}` : isTime ? `${x.reps} ${unit}` : `${x.reps}`)).join(' · ') : 'Primeira vez'}
                   </p>
                 </div>
               </button>
@@ -351,7 +354,7 @@ function ActiveWorkout({ initial }: { initial: Session }) {
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] uppercase tracking-wider text-accent">Sugestão · {suggestion.title}</p>
                     <p className="truncate text-sm" title={suggestion.reason}>
-                      {isWeight && suggestion.weightKg ? `${fmtNumber(suggestion.weightKg)} kg × ${suggestion.reps}` : `${suggestion.reps} ${isTime ? 's' : 'reps'}`}
+                      {isWeight && suggestion.weightKg ? `${fmtNumber(suggestion.weightKg)} kg × ${suggestion.reps}` : `${suggestion.reps} ${unit}`}
                     </p>
                   </div>
                   {(suggestion.kind === 'increase_load' || suggestion.kind === 'increase_reps' || suggestion.kind === 'reduce_load' || suggestion.kind === 'increase_time') && (
@@ -379,7 +382,7 @@ function ActiveWorkout({ initial }: { initial: Session }) {
               <div className="grid grid-cols-[1.5rem_1fr_1fr_3rem] sm:grid-cols-[2rem_1fr_1fr_3.5rem] items-center gap-2 px-1 text-[11px] uppercase tracking-wider text-subtle">
                 <span>Série</span>
                 <span className="text-center">{isWeight ? 'Carga (kg)' : isTime ? '' : ''}</span>
-                <span className="text-center">{isTime ? 'Segundos' : 'Reps'}</span>
+                <span className="text-center">{isTime ? (isMin ? 'Minutos' : 'Segundos') : 'Reps'}</span>
                 <span />
               </div>
               {se.sets.map((st, i) => {
@@ -397,16 +400,16 @@ function ActiveWorkout({ initial }: { initial: Session }) {
                       ) : isTime ? (
                         <button
                           type="button"
-                          onClick={() => (timing ? setHoldTimer(null) : (unlockAudio(), setHoldTimer({ setUid: st.uid, endsAt: Date.now() + st.reps * 1000 })))}
+                          onClick={() => (timing ? setHoldTimer(null) : (unlockAudio(), setHoldTimer({ setUid: st.uid, endsAt: Date.now() + st.reps * (isMin ? 60 : 1) * 1000 })))}
                           disabled={st.done}
                           className={cx('flex h-12 items-center justify-center gap-2 rounded-xl text-sm font-semibold disabled:opacity-40', timing ? 'bg-accent text-on-accent' : 'bg-surface-3')}
                         >
-                          <Timer className="size-4" /> {timing ? `${holdLeft}s` : 'Cronômetro'}
+                          <Timer className="size-4" /> {timing ? (isMin ? fmtDuration(holdLeft) : `${holdLeft}s`) : 'Cronômetro'}
                         </button>
                       ) : (
                         <div className="text-center text-xs text-subtle">peso corporal</div>
                       )}
-                      <Stepper value={st.reps} onChange={(v) => setSet(s.currentIndex, st.uid, { reps: v })} step={isTime ? 5 : 1} max={isTime ? 900 : 200} label={`Repetições da série ${i + 1}`} size="auto" decimals={0} />
+                      <Stepper value={st.reps} onChange={(v) => setSet(s.currentIndex, st.uid, { reps: v })} step={isTime && !isMin ? 5 : 1} max={isMin ? 300 : isTime ? 900 : 200} label={`Repetições da série ${i + 1}`} size="auto" decimals={0} />
                       <button
                         type="button"
                         aria-label={st.done ? `Desmarcar série ${i + 1}` : `Concluir série ${i + 1}`}
@@ -418,7 +421,7 @@ function ActiveWorkout({ initial }: { initial: Session }) {
                     </div>
                     {prev && !st.done && (
                       <p className="tabular mt-1.5 pl-10 text-[11px] text-subtle">
-                        anterior: {isWeight ? `${fmtNumber(prev.weightKg)} kg × ${prev.reps}` : `${prev.reps}${isTime ? ' s' : ''}`}
+                        anterior: {isWeight ? `${fmtNumber(prev.weightKg)} kg × ${prev.reps}` : `${prev.reps}${isTime ? ` ${unit}` : ''}`}
                       </p>
                     )}
                     {st.done && (
@@ -629,7 +632,7 @@ function ActiveWorkout({ initial }: { initial: Session }) {
             {hist.map((h) => (
               <li key={h.sessionId} className="py-3">
                 <p className="text-sm font-medium">{formatDateBR(h.date, { day: '2-digit', month: 'short', year: 'numeric' })}</p>
-                <p className="tabular mt-0.5 text-sm text-muted">{h.sets.map((x) => (isWeight ? `${fmtNumber(x.weightKg)} kg × ${x.reps}` : `${x.reps}${isTime ? ' s' : ''}`)).join(' · ')}</p>
+                <p className="tabular mt-0.5 text-sm text-muted">{h.sets.map((x) => (isWeight ? `${fmtNumber(x.weightKg)} kg × ${x.reps}` : `${x.reps}${isTime ? ` ${unit}` : ''}`)).join(' · ')}</p>
               </li>
             ))}
           </ul>

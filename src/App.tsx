@@ -24,6 +24,7 @@ const ProfilePage = lazy(() => import('./features/profile/ProfilePage'))
 const EditProfilePage = lazy(() => import('./features/profile/EditProfilePage'))
 const WorkoutPage = lazy(() => import('./features/workout/WorkoutPage'))
 const SummaryPage = lazy(() => import('./features/workout/SummaryPage'))
+const EditSessionPage = lazy(() => import('./features/workout/EditSessionPage'))
 const BuilderPage = lazy(() => import('./features/plan/BuilderPage'))
 const HabitsPage = lazy(() => import('./features/habits/HabitsPage'))
 const RunPage = lazy(() => import('./features/run/RunPage'))
@@ -99,6 +100,7 @@ function Gate() {
           <>
             <Route path="/treino-ativo" element={<WorkoutPage />} />
             <Route path="/resumo/:id" element={<SummaryPage />} />
+            <Route path="/editar-treino/:id" element={<EditSessionPage />} />
             <Route element={<AppShell />}>
               <Route index element={<HomePage />} />
               <Route path="/treinos" element={<PlanPage />} />

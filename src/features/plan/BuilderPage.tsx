@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, ChevronLeft, Dices, Minus, Play, Plus, Repeat2, Sav
 import { db } from '../../db/db'
 import type { PlannedExercise, WorkoutTemplate } from '../../db/models'
 import type { RegionId } from '../../data/types'
-import { getExercise } from '../../data/exercises'
+import { getExercise, timeUnit } from '../../data/exercises'
 import { REGIONS } from '../../data/muscles'
 import { useProfile, useSettings } from '../../app/hooks'
 import { useToast } from '../../app/toast'
@@ -156,7 +156,7 @@ export default function BuilderPage() {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-medium">{ex.namePt}</p>
                 <p className="text-xs text-subtle">
-                  {pe.repMin}–{pe.repMax} {ex.loadType === 'time' ? 's' : 'reps'} · descanso {Math.round(pe.restSec / 15) * 15}s
+                  {pe.repMin}–{pe.repMax} {timeUnit(ex) ?? 'reps'} · descanso {Math.round(pe.restSec / 15) * 15}s
                 </p>
                 <div className="mt-1.5 flex items-center gap-1">
                   <button type="button" aria-label="Menos séries" onClick={() => patch(pe.uid, { sets: Math.max(1, pe.sets - 1) })} className="flex size-7 items-center justify-center rounded-md bg-surface-3 text-muted active:scale-90">

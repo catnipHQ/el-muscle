@@ -250,3 +250,69 @@ export async function logCardio(entry: Omit<CardioEntry, 'id'>): Promise<CardioE
 }
 
 export { suggestNext }
+
+// ---------------------------------------------------------------- Edição de dias que já passaram
+
+/**
+ * Rascunho de um treino registrado depois do dia (ex.: o de ontem). Não é salvo aqui:
+ * a tela de edição só grava ao tocar em Salvar. Com `fromPlan`, já vem com os
+ * exercícios que o plano previa para aquele dia, com as séries marcadas como feitas.
+ */
+export async function draftPastSession(date: string, opts: { plan?: Plan; weekday?: Weekday; fromPlan?: boolean } = {}): Promise<Session> {
+  const start = new Date(`${date}T12:00:00`).getTime()
+  const day = opts.plan && opts.weekday !== undefined ? opts.plan.days[opts.weekday] : undefined
+  const exercises: SessionExercise[] = []
+  if (opts.fromPlan && day?.kind === 'strength') {
+    for (const pe of day.exercises) {
+      const se = await buildSessionExercise(pe.exerciseId, pe.sets, pe.repMin, pe.repMax, pe.rir, pe.restSec)
+      se.sets = se.sets.map((x) => ({ ...x, done: true }))
+      exercises.push(se)
+    }
+  }
+  return {
+    id: uid('ses'),
+    date,
+    startedAt: start,
+    endedAt: start + 60 * 60000,
+    status: 'completed',
+    paused: false,
+    pausedMs: 0,
+    planId: opts.plan?.id,
+    weekday: opts.weekday,
+    title: day?.kind === 'strength' ? day.title : 'Musculação',
+    exercises,
+    plannedCardio: [],
+    currentIndex: 0,
+    notes: '',
+  }
+}
+
+/** Grava um treino editado depois de concluído (ou registrado num dia que já passou). */
+export async function saveEditedSession(s: Session, weightKg: number): Promise<Session> {
+  const hasSets = s.exercises.some((e) => e.sets.some((x) => x.done))
+  const minutes = activeMs(s) / 60000
+  const out: Session = {
+    ...s,
+    status: 'completed',
+    paused: false,
+    pausedAt: undefined,
+    restEndsAt: undefined,
+    restTotalSec: undefined,
+    currentIndex: 0,
+    quick: hasSets ? undefined : true,
+    kcalEstimate: estimateKcal(STRENGTH_MET, weightKg, Math.min(minutes, 180) * 0.8),
+  }
+  await updateRecords(out)
+  await db.sessions.put(out)
+  const settings = await getSettings()
+  await checkAchievements(settings.weeklyGoalSessions ?? 3, out.demo)
+  return out
+}
+
+/** Apaga um treino concluído e os recordes que vinham dele. */
+export async function deleteSession(id: string): Promise<void> {
+  await db.transaction('rw', db.sessions, db.records, async () => {
+    await db.sessions.delete(id)
+    await db.records.filter((r) => r.sessionId === id).delete()
+  })
+}
