@@ -30,7 +30,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      # O Android SDK já vem instalado no runner (ANDROID_HOME); o Gradle baixa a plataforma que faltar.
 
       # Mesma chave de debug sempre: o Android só aceita atualizar um app assinado pela mesma chave
       - uses: actions/cache@v4
