@@ -11,6 +11,7 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 import { HomePage } from './features/home/HomePage'
 import { RunTracker } from './features/run/tracker'
 import { ensureHabitDefs } from './services/habits'
+import { isNative } from './lib/native'
 
 const Onboarding = lazy(() => import('./features/onboarding/Onboarding'))
 const PlanPage = lazy(() => import('./features/plan/PlanPage'))
@@ -64,7 +65,8 @@ function UpdatePrompt() {
   const toast = useToast()
   const [update, setUpdate] = useState<null | (() => void)>(null)
   useEffect(() => {
-    if (import.meta.env.DEV || new URLSearchParams(location.search).has('frame')) return
+    // No app nativo os arquivos já vêm dentro do APK: não há service worker para atualizar
+    if (import.meta.env.DEV || isNative() || new URLSearchParams(location.search).has('frame')) return
     import('virtual:pwa-register')
       .then(({ registerSW }) => {
         const updateSW = registerSW({

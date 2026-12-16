@@ -546,6 +546,9 @@ export default function ProfilePage() {
   )
 }
 
+/** APK publicado pelo workflow "Android APK" do GitHub (release "android"). */
+const ANDROID_APK_URL = 'https://github.com/catnipHQ/el-muscle/releases/download/android/el-rise.apk'
+
 function InstallGuide({ installable }: { installable: boolean }) {
   const p = platform()
   const toast = useToast()
@@ -566,7 +569,20 @@ function InstallGuide({ installable }: { installable: boolean }) {
         </Button>
       )}
       <div className={p === 'android' ? '' : 'opacity-80'}>
-        <p className="font-semibold">Android (Chrome)</p>
+        <p className="font-semibold">Android — app completo (recomendado)</p>
+        <p className="mt-1 text-muted">
+          Conta os passos e grava o GPS da corrida/caminhada mesmo com a tela bloqueada.{' '}
+          <a href={ANDROID_APK_URL} className="font-semibold text-accent underline">
+            Baixar o APK
+          </a>
+          , abra o arquivo e permita “instalar apps desta fonte”.
+        </p>
+        <p className="mt-1.5 text-xs text-subtle">
+          O app Android guarda os dados separados do navegador: no navegador, use “Exportar backup” em Perfil → Seus dados e depois importe o arquivo no app.
+        </p>
+      </div>
+      <div className={p === 'android' ? '' : 'opacity-80'}>
+        <p className="font-semibold">Android (Chrome, sem segundo plano)</p>
         <ol className="mt-1 list-decimal space-y-1 pl-5 text-muted">
           <li>Abra o El Rise no Chrome.</li>
           <li>Toque no menu ⋮ (canto superior direito).</li>

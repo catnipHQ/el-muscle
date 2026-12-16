@@ -9,7 +9,7 @@ Aplicativo web progressivo (PWA) de musculação, corrida, hábitos e evolução
 - **Hábitos** — lista 100% personalizável: hábitos bons dão XP (água, sono, proteína…) e hábitos ruins tiram (refrigerante, fast food, álcool…). Bônus quando todos os bons do dia são cumpridos.
 - **Dias que já passaram** — no calendário, toque em qualquer dia (ontem, por exemplo) para registrar ou corrigir o treino com séries, carga, repetições e duração, editar ou apagar o cardio. O resumo do treino também tem "Corrigir séries ou duração".
 
-> Corrida no navegador: mantenha o app aberto durante a atividade (a tela fica acesa). Com a tela bloqueada, o navegador pode pausar o GPS.
+> Corrida no navegador: mantenha o app aberto durante a atividade (a tela fica acesa). Com a tela bloqueada, o navegador pausa o GPS e o sensor de passos. Para contar em segundo plano, use o [app Android](#app-android-segundo-plano).
 Funciona offline, instala no celular direto do navegador e guarda **todos os dados apenas no aparelho** — sem conta, sem servidor, sem anúncios, sem rastreadores e sem nenhum custo.
 
 > Este app não substitui avaliação médica ou de um profissional de educação física. Em caso de dor, lesão ou condição de saúde, procure orientação profissional.
@@ -117,6 +117,17 @@ Observação: navegadores só permitem instalar o PWA, usar o service worker e a
 - **Computador (Chrome/Edge):** ícone de instalação na barra de endereço.
 
 Depois de instalado, o app abre em tela cheia e funciona offline.
+
+### App Android (segundo plano)
+
+Nenhum navegador deixa um app web rodar com a tela bloqueada. Por isso existe também um app Android nativo (pasta `android/`, feito com [Capacitor](https://capacitorjs.com)) que embala o mesmo código e acrescenta:
+
+- **GPS em segundo plano:** durante a corrida/caminhada o Android mostra a notificação "atividade em andamento" e o trajeto continua sendo gravado com a tela bloqueada ou em outro app.
+- **Contador de passos do celular** (`Sensor.TYPE_STEP_COUNTER`, plugin próprio em `android/app/src/main/java/app/elrise/StepCounterPlugin.java`): o hardware conta os passos mesmo com o app congelado, e o app soma a diferença ao voltar.
+
+**Instalar:** o workflow `.github/workflows/android.yml` gera o APK a cada push na `main` e publica em *Releases → android* (`el-rise.apk`). Baixe no celular, abra e permita "instalar apps desta fonte". Na primeira corrida, permita localização, atividade física e notificações. O app Android tem dados separados do navegador: exporte o backup no navegador e importe no app.
+
+**Compilar localmente** (precisa do Android Studio/JDK 21): `npm run build && npx cap sync android`, depois abra a pasta `android/` no Android Studio ou rode `cd android && ./gradlew assembleDebug`.
 
 ## Publicar gratuitamente
 
@@ -227,5 +238,6 @@ Calorias: fórmula do ACSM (kcal/min = MET × 3,5 × peso / 200) com METs do Com
 - **iPhone:** sem vibração para apps web; sons dependem do volume e o cronômetro em segundo plano pode não tocar enquanto a tela estiver bloqueada (o tempo continua correto ao voltar, pois é calculado pelo relógio).
 - **Notificações** de fim de descanso dependem de permissão e suporte do navegador.
 - **Wake Lock** (tela ligada) só funciona em navegadores compatíveis e em HTTPS.
+- **Segundo plano:** no navegador (PWA) o GPS e os passos param quando o app sai da tela; só o app Android conta em segundo plano. Não há app nativo para iPhone (exigiria Mac e conta de desenvolvedor Apple).
 - **Sincronização:** não existe sincronização entre aparelhos — use o backup JSON para transferir.
 - O gerador segue regras gerais baseadas em evidências; ele não substitui a individualização feita por um profissional.

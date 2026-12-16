@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { HabitDef, RunPoint } from '../db/models'
-import { acceptPoint, elevationGain, fmtPace, haversine, kmSplits, totalMeters } from './run'
+import { acceptPoint, elevationGain, fmtPace, haversine, kmSplits, nativeStepDelta, totalMeters } from './run'
 import { PERFECT_DAY_XP, habitDay, habitXp } from './habits'
 import { buildLedger } from './xp'
 
@@ -9,6 +9,21 @@ function line(n: number, stepM: number, dtS: number, t0 = 0, alt: (i: number) =>
   const dLat = stepM / 111195 // metros por grau de latitude
   return Array.from({ length: n }, (_, i) => [-23.5 + i * dLat, -46.6, t0 + i * dtS * 1000, alt(i), 5] as RunPoint)
 }
+
+describe('contador de passos do celular', () => {
+  it('primeira leitura só marca a base', () => {
+    expect(nativeStepDelta(undefined, 52000)).toEqual({ add: 0, base: 52000 })
+  })
+  it('soma a diferença desde a última leitura, inclusive passos dados com o app em segundo plano', () => {
+    expect(nativeStepDelta(52000, 53240)).toEqual({ add: 1240, base: 53240 })
+  })
+  it('sem leitura nova mantém tudo', () => {
+    expect(nativeStepDelta(52000, null)).toEqual({ add: 0, base: 52000 })
+  })
+  it('celular reiniciou (contador zerou): conta o valor novo inteiro', () => {
+    expect(nativeStepDelta(52000, 300)).toEqual({ add: 300, base: 300 })
+  })
+})
 
 describe('corrida com GPS', () => {
   it('haversine mede ~1 km para 1 km', () => {

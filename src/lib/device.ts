@@ -1,4 +1,5 @@
 /** Recursos nativos do navegador com alternativas quando não suportados. */
+import { Capacitor } from '@capacitor/core'
 
 let ctx: AudioContext | null = null
 function audio(): AudioContext | null {
@@ -83,6 +84,7 @@ export async function notify(title: string, body: string): Promise<void> {
 }
 
 export function isStandalone(): boolean {
+  if (Capacitor.isNativePlatform()) return true
   return matchMedia('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true
 }
 

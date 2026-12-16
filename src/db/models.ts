@@ -226,8 +226,12 @@ export interface LiveRun {
   pausedMs: number
   segments: RunPoint[][]
   steps: number
-  /** true quando os passos vêm do acelerômetro (senão são estimados pela distância) */
+  /** true quando os passos vêm de um sensor (senão são estimados pela distância) */
   stepSensor: boolean
+  /** true quando o sensor é o contador de passos do celular (app nativo, conta em segundo plano) */
+  stepNative?: boolean
+  /** Último valor lido do contador de passos do celular (cumulativo desde que ele ligou) */
+  stepBase?: number
 }
 
 export interface Session {

@@ -27,6 +27,7 @@ import {
 } from '../../services/run'
 import { RunMap } from './RunMap'
 import { flushTracker, geoSupported, requestMotion, useGps, useGpsPreview } from './tracker'
+import { isNative, openAppSettings, prepareNativeSteps } from '../../lib/native'
 
 export default function RunPage() {
   const live = useLiveQuery(async () => (await db.liveRun.get('live')) ?? null, [])
@@ -67,8 +68,11 @@ function StartView() {
     if (!supported) return toast('Este navegador não tem GPS disponível.', 'error')
     setBusy(true)
     unlockAudio()
-    const motion = await requestMotion()
-    await startRun(kind, motion)
+    if (isNative()) {
+      // Contador de passos do celular + notificação do GPS em segundo plano
+      const hw = await prepareNativeSteps()
+      await startRun(kind, hw || (await requestMotion()), hw)
+    } else await startRun(kind, await requestMotion())
     beep('start')
     vibrate([60, 40, 60])
     setBusy(false)
@@ -98,9 +102,20 @@ function StartView() {
       <Button size="xl" block loading={busy} onClick={start} icon={<Play className="size-6 fill-current" />}>
         Iniciar {RUN_LABEL[kind].toLowerCase()}
       </Button>
-      <p className="mt-2 text-center text-xs text-subtle">
-        Mantenha o app aberto: a tela fica acesa durante a atividade. Com a tela bloqueada, o navegador pode pausar o GPS.
-      </p>
+      {isNative() ? (
+        <p className="mt-2 text-center text-xs text-subtle">
+          Pode bloquear a tela ou usar outros apps: o GPS e os passos continuam contando enquanto a notificação “atividade em andamento” estiver ativa.
+          {gps.error && !gps.pos && (
+            <button type="button" onClick={() => void openAppSettings()} className="ml-1 font-semibold text-accent underline">
+              Abrir configurações
+            </button>
+          )}
+        </p>
+      ) : (
+        <p className="mt-2 text-center text-xs text-subtle">
+          Mantenha o app aberto: a tela fica acesa durante a atividade. No navegador, com a tela bloqueada, o GPS e os passos param — para contar em segundo plano, use o app Android.
+        </p>
+      )}
 
       <RunStats />
       <RunHistory />

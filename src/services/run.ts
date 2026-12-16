@@ -140,15 +140,25 @@ export function estimateSteps(kind: RunKind, meters: number, heightCm: number): 
   return Math.round(meters / stride)
 }
 
+/**
+ * Soma os passos do contador de hardware desde a última leitura (`base`).
+ * O contador zera quando o celular reinicia: nesse caso o valor atual inteiro é novo.
+ */
+export function nativeStepDelta(base: number | undefined, count: number | null): { add: number; base: number | undefined } {
+  if (count == null) return { add: 0, base }
+  if (base == null) return { add: 0, base: count }
+  return { add: count >= base ? count - base : count, base: count }
+}
+
 // ---------------------------------------------------------------- Corrida em andamento
 export async function getLiveRun(): Promise<LiveRun | undefined> {
   return db.liveRun.get('live')
 }
 
-export async function startRun(kind: RunKind, stepSensor: boolean): Promise<LiveRun> {
+export async function startRun(kind: RunKind, stepSensor: boolean, stepNative = false): Promise<LiveRun> {
   const existing = await getLiveRun()
   if (existing) return existing
-  const run: LiveRun = { id: 'live', kind, startedAt: Date.now(), paused: false, pausedMs: 0, segments: [[]], steps: 0, stepSensor }
+  const run: LiveRun = { id: 'live', kind, startedAt: Date.now(), paused: false, pausedMs: 0, segments: [[]], steps: 0, stepSensor, stepNative: stepNative || undefined }
   await db.liveRun.put(run)
   return run
 }
@@ -158,10 +168,11 @@ export async function pauseRun(paused: boolean): Promise<void> {
     const r = await db.liveRun.get('live')
     if (!r || r.paused === paused) return
     const now = Date.now()
-    if (paused) await db.liveRun.put({ ...r, paused: true, pausedAt: now })
+    // stepBase zera nas duas direções: passos dados durante a pausa não contam
+    if (paused) await db.liveRun.put({ ...r, paused: true, pausedAt: now, stepBase: undefined })
     else {
       const segs = r.segments[r.segments.length - 1]?.length ? [...r.segments, []] : r.segments
-      await db.liveRun.put({ ...r, paused: false, pausedAt: undefined, pausedMs: r.pausedMs + (now - (r.pausedAt ?? now)), segments: segs })
+      await db.liveRun.put({ ...r, paused: false, pausedAt: undefined, pausedMs: r.pausedMs + (now - (r.pausedAt ?? now)), segments: segs, stepBase: undefined })
     }
   })
 }

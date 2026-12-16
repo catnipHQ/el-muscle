@@ -1,0 +1,65 @@
+# Gera o app Android (APK) a cada push na main e publica no release "android":
+# https://github.com/<dono>/<repo>/releases/download/android/el-rise.apk
+# O APK é assinado com a chave de debug do Gradle: serve para instalar direto no celular
+# (fora da Play Store). Para manter atualizações sem desinstalar, a chave de debug é
+# guardada em cache entre as execuções.
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+
+      # Mesma chave de debug sempre: o Android só aceita atualizar um app assinado pela mesma chave
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          BASE_PATH: /
+      - run: npx cap sync android
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon -PversionCode=${{ github.run_number }}
+          cp app/build/outputs/apk/debug/app-debug.apk ../el-rise.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: el-rise-apk
+          path: el-rise.apk
+
+      - name: Publicar no release "android"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android >/dev/null 2>&1 || \
+            gh release create android --title "El Rise para Android" --notes "APK mais recente da branch main. Baixe el-rise.apk no celular e instale." --prerelease
+          gh release upload android el-rise.apk --clobber
